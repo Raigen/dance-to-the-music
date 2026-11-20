@@ -42,6 +42,12 @@ describe('env', () => {
     );
   });
 
+  it('rejects a URL without http or https scheme', () => {
+    expect(() => importEnv({ ...VALID, EXPO_PUBLIC_SUPABASE_URL: 'localhost:54321' })).toThrow(
+      /EXPO_PUBLIC_SUPABASE_URL/,
+    );
+  });
+
   it('rejects an invalid analyzer value', () => {
     expect(() => importEnv({ ...VALID, EXPO_PUBLIC_ANALYZER: 'magic' })).toThrow(
       /EXPO_PUBLIC_ANALYZER/,

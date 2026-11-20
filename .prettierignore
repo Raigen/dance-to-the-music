@@ -1,0 +1,4 @@
+package-lock.json
+dist/
+.expo/
+expo-env.d.ts

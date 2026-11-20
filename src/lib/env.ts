@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const envSchema = z.object({
-  EXPO_PUBLIC_SUPABASE_URL: z.url(),
+  EXPO_PUBLIC_SUPABASE_URL: z.url({ protocol: /^https?$/ }),
   EXPO_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
   EXPO_PUBLIC_ANALYZER: z.enum(['mock', 'native']).default('mock'),
 });

@@ -25,11 +25,11 @@ npm start              # starts the Expo dev server; press w for web, a for Andr
 The database runs locally in Docker via the Supabase CLI. Config lives in `supabase/config.toml` (anonymous sign-in is enabled).
 
 ```bash
-npm run db:start   # start the local stack; prints the API URL and anon key
-npx supabase status  # show URLs and keys again later
+npm run db:start            # start the local stack
+npx supabase status -o env  # print URLs and keys as env vars
 ```
 
-Put `API_URL` and `ANON_KEY` from the output into `.env` as `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Studio runs at http://127.0.0.1:54323.
+Put `API_URL` and `ANON_KEY` from the `status -o env` output into `.env` as `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Studio runs at http://127.0.0.1:54323.
 
 The first start downloads several Docker images and can take a few minutes.
 

@@ -15,8 +15,8 @@ export default function InfoScreen() {
       <Text style={styles.body}>
         Die App bestimmt Tempo und Takt eines Liedes, entweder aus der Liederdatenbank oder indem
         sie das Lied über das Mikrofon anhört. Das Tempo vergleicht sie mit den Tempobereichen der
-        Tänze und schlägt dir die passenden Tänze vor. Die Stimmen anderer Nutzerinnen und Nutzer
-        helfen, die Vorschläge zu verbessern.
+        Tänze und schlägt dir die passenden Tänze vor. Die Bewertungen anderer Nutzerinnen und
+        Nutzer helfen, die Vorschläge zu verbessern.
       </Text>
 
       <Text style={styles.heading} accessibilityRole="header">
@@ -24,7 +24,8 @@ export default function InfoScreen() {
       </Text>
       <Text style={styles.body}>
         Die Aufnahme wird nur auf deinem Gerät analysiert und nicht gespeichert. Gespeichert werden
-        nur das gemessene Tempo (BPM), die Taktart und deine Stimmen, und zwar anonym.
+        nur das gemessene Tempo (BPM), die Taktart, deine Bewertungen und Lieder, die du anlegst.
+        Sie sind mit einer anonymen Kennung verknüpft, ohne Konto und ohne persönliche Daten.
       </Text>
     </ScrollView>
   );

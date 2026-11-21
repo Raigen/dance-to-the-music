@@ -52,3 +52,17 @@ Expo ships breaking changes with every SDK release, so do not rely on memory for
 - Add packages with `npx expo install <package>` (picks SDK-compatible versions), never plain `npm install <package>`. Put tooling in `devDependencies` (`npx expo install <package> -- --save-dev`).
 - `ios/` and `android/` are generated (Continuous Native Generation) and git-ignored. Configure native behaviour in `app.json` and config plugins only.
 - Environment variables are read through `@/lib/env` only, never `process.env` directly.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in this repo's GitHub Issues (`gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

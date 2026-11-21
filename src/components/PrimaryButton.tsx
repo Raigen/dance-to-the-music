@@ -6,6 +6,8 @@ type PrimaryButtonProps = {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  /** `large` for prominent single actions such as "Zuhören". */
+  size?: 'regular' | 'large';
   /** Overrides the visible label for screen readers. */
   accessibilityLabel?: string;
 };
@@ -14,6 +16,7 @@ export function PrimaryButton({
   label,
   onPress,
   disabled = false,
+  size = 'regular',
   accessibilityLabel,
 }: PrimaryButtonProps) {
   return (
@@ -25,11 +28,12 @@ export function PrimaryButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        size === 'large' && styles.buttonLarge,
         disabled && styles.disabled,
         pressed && !disabled && styles.pressed,
       ]}
     >
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, size === 'large' && styles.labelLarge]}>{label}</Text>
     </Pressable>
   );
 }
@@ -44,6 +48,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  buttonLarge: {
+    minHeight: 72,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+  },
   disabled: {
     backgroundColor: colors.primaryDisabled,
   },
@@ -54,5 +63,8 @@ const styles = StyleSheet.create({
     color: colors.onPrimary,
     fontSize: fontSizes.md,
     fontWeight: '600',
+  },
+  labelLarge: {
+    fontSize: fontSizes.xl,
   },
 });

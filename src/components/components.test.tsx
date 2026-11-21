@@ -40,7 +40,7 @@ describe('PrimaryButton', () => {
 describe('DanceCandidateRow', () => {
   it('shows name, percentage, bar width and the confirmed badge', async () => {
     await render(<DanceCandidateRow name="Tango" confidence={0.824} confirmed />);
-    expect(screen.getByLabelText('Tango, 82 Prozent, bestätigt')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Tango, Übereinstimmung 82 Prozent, bestätigt')).toBeOnTheScreen();
     expect(screen.getByText('82 %')).toBeOnTheScreen();
     expect(screen.getByText('Bestätigt')).toBeOnTheScreen();
     expect(screen.getByTestId('confidence-bar')).toHaveStyle({ width: '82%' });
@@ -48,7 +48,7 @@ describe('DanceCandidateRow', () => {
 
   it('hides the badge when not confirmed and clamps out-of-range confidence', async () => {
     await render(<DanceCandidateRow name="Jive" confidence={1.7} />);
-    expect(screen.getByLabelText('Jive, 100 Prozent')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Jive, Übereinstimmung 100 Prozent')).toBeOnTheScreen();
     expect(screen.queryByText('Bestätigt')).not.toBeOnTheScreen();
   });
 
@@ -88,6 +88,11 @@ describe('ErrorState', () => {
 });
 
 describe('EmptyState', () => {
+  it('renders without a description when it is empty', async () => {
+    await render(<EmptyState title="Keine Treffer" description="" />);
+    expect(screen.getByRole('header', { name: 'Keine Treffer' })).toBeOnTheScreen();
+  });
+
   it('renders title, description and action', async () => {
     await render(
       <EmptyState

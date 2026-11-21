@@ -13,7 +13,7 @@ type DanceCandidateRowProps = {
 
 export function DanceCandidateRow({ name, confidence, confirmed = false }: DanceCandidateRowProps) {
   const percent = toPercent(confidence);
-  const label = `${name}, ${percent} Prozent${confirmed ? ', bestätigt' : ''}`;
+  const label = `${name}, Übereinstimmung ${percent} Prozent${confirmed ? ', bestätigt' : ''}`;
 
   return (
     <View style={styles.row} accessible accessibilityRole="text" accessibilityLabel={label}>

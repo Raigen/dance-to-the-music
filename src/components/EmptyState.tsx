@@ -16,7 +16,7 @@ export function EmptyState({ title, description, action }: EmptyStateProps) {
       <Text style={styles.title} accessibilityRole="header">
         {title}
       </Text>
-      {description && <Text style={styles.description}>{description}</Text>}
+      {description ? <Text style={styles.description}>{description}</Text> : null}
       {action}
     </View>
   );

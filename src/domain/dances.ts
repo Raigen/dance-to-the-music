@@ -3,21 +3,21 @@ export type Meter = 'triple' | 'duple';
 export type DanceCategory = 'standard' | 'latin' | 'social';
 
 export interface Dance {
-  slug: string;
-  nameDe: string;
-  category: DanceCategory;
-  meter: Meter;
+  readonly slug: string;
+  readonly nameDe: string;
+  readonly category: DanceCategory;
+  readonly meter: Meter;
   /** How BPM converts to TPM (counting as in the Ballroom dataset). */
-  beatsPerBar: 2 | 3 | 4;
+  readonly beatsPerBar: 2 | 3 | 4;
   /** Tempo range in TPM (bars per minute); null when no value is documented. */
-  tpmMin: number | null;
-  tpmMax: number | null;
-  tempoSource: string;
+  readonly tpmMin: number | null;
+  readonly tpmMax: number | null;
+  readonly tempoSource: string;
 }
 
 /** Tournament tempi still need to be verified against the DTV tournament rules. */
 const WDSF_VIA_WIKIPEDIA = 'WDSF (via Wikipedia)';
-const NO_DOCUMENTED_TEMPO = 'none';
+const NO_DOCUMENTED_TEMPO = 'not documented';
 
 export const DANCES: readonly Dance[] = [
   {

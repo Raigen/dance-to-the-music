@@ -2,8 +2,9 @@ import type { Dance } from './dances';
 
 export type BeatsPerBar = Dance['beatsPerBar'];
 
-/** Lowest and highest BPM the app accepts as a real song tempo. */
+/** Lowest BPM the app accepts as a real song tempo. */
 export const MIN_PLAUSIBLE_BPM = 40;
+/** Highest BPM the app accepts as a real song tempo. */
 export const MAX_PLAUSIBLE_BPM = 260;
 
 /** Converts beats per minute to bars per minute (TPM). */

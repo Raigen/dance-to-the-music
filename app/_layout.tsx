@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-import { SCREEN_TITLES } from '@/lib/routes';
+import { SCREEN_TITLES } from '@/lib/screenTitles';
 
 export const unstable_settings = {
   anchor: '(tabs)',

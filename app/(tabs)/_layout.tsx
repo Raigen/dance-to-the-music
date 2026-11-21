@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 
-import { TAB_TITLES } from '@/lib/routes';
+import { TAB_TITLES } from '@/lib/screenTitles';
 
 export default function TabsLayout() {
   return (

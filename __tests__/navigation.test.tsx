@@ -45,6 +45,7 @@ describe('tabs', () => {
   ])('renders the title of tab "%s"', async (title, path) => {
     const router = await renderRouter(appRoutes, { initialUrl: '/listen' });
 
+    // React Navigation labels tab buttons "<title>, tab, <n> of <total>".
     await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${title}, tab`) }));
 
     expect(router.getPathname()).toBe(path);

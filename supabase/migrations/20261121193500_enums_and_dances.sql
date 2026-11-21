@@ -13,6 +13,10 @@ create table public.dances (
   tpm_min numeric,
   tpm_max numeric,
   tempo_source text not null,
+  constraint dances_meter_beats_check check (
+    (meter = 'triple' and beats_per_bar = 3)
+    or (meter = 'duple' and beats_per_bar in (2, 4))
+  ),
   constraint dances_tpm_range_check check (
     (tpm_min is null and tpm_max is null)
     or (tpm_min is not null and tpm_max is not null and tpm_min > 0 and tpm_min <= tpm_max)

@@ -15,6 +15,6 @@ create table public.dances (
   tempo_source text not null,
   constraint dances_tpm_range_check check (
     (tpm_min is null and tpm_max is null)
-    or (tpm_min is not null and tpm_max is not null and tpm_min <= tpm_max)
+    or (tpm_min is not null and tpm_max is not null and tpm_min > 0 and tpm_min <= tpm_max)
   )
 );

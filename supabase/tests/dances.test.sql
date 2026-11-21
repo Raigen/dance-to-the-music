@@ -1,5 +1,5 @@
 begin;
-select plan(7);
+select plan(8);
 
 select has_table('public', 'dances', 'dances table exists');
 
@@ -37,6 +37,13 @@ select throws_ok(
   '23514',
   null,
   'tpm_max without tpm_min is rejected'
+);
+
+select throws_ok(
+  $$select pg_temp.insert_dance(4::smallint, 0, 30)$$,
+  '23514',
+  null,
+  'a tempo of zero or below is rejected'
 );
 
 savepoint valid_rows;

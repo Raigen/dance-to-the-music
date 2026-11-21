@@ -1,5 +1,19 @@
 import { Stack } from 'expo-router';
 
+import { SCREEN_TITLES } from '@/lib/routes';
+
+export const unstable_settings = {
+  anchor: '(tabs)',
+};
+
 export default function RootLayout() {
-  return <Stack />;
+  return (
+    <Stack>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="recording/[id]" options={{ title: SCREEN_TITLES.recording }} />
+      <Stack.Screen name="recording/new" options={{ title: SCREEN_TITLES.newRecording }} />
+      <Stack.Screen name="measured" options={{ title: SCREEN_TITLES.measured }} />
+      <Stack.Screen name="tap" options={{ title: SCREEN_TITLES.tap, presentation: 'modal' }} />
+    </Stack>
+  );
 }

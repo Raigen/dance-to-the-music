@@ -15,7 +15,7 @@ export function Screen({ children, scroll = false }: ScreenProps) {
       <ScrollView
         testID="screen"
         style={styles.root}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, styles.scrollContent]}
         keyboardShouldPersistTaps="handled"
       >
         {children}
@@ -33,6 +33,10 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  // Lets centred states (EmptyState, ErrorState, LoadingState) fill the viewport.
+  scrollContent: {
+    flexGrow: 1,
   },
   content: {
     padding: spacing.md,

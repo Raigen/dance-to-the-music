@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { AccessibilityInfo, Text } from 'react-native';
 
 import { DanceCandidateRow } from './DanceCandidateRow';
 import { EmptyState } from './EmptyState';
@@ -72,6 +72,13 @@ describe('ErrorState', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Keine Verbindung.');
     await fireEvent.press(screen.getByRole('button', { name: 'Erneut versuchen' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('announces the message to screen readers', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    await render(<ErrorState message="Keine Verbindung." />);
+    expect(announce).toHaveBeenCalledWith('Keine Verbindung.');
+    announce.mockRestore();
   });
 
   it('hides the retry button without onRetry', async () => {

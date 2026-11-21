@@ -14,6 +14,7 @@ export function LoadingState({ message = 'Wird geladen …' }: LoadingStateProps
       accessibilityRole="progressbar"
       accessibilityLabel={message}
       accessibilityState={{ busy: true }}
+      accessibilityLiveRegion="polite"
     >
       <ActivityIndicator size="large" color={colors.primary} />
       <Text style={styles.message}>{message}</Text>

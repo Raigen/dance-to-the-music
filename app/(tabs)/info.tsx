@@ -1,6 +1,51 @@
-import { PlaceholderScreen } from '@/components/PlaceholderScreen';
+import { ScrollView, StyleSheet, Text } from 'react-native';
+
 import { TAB_TITLES } from '@/lib/screenTitles';
 
 export default function InfoScreen() {
-  return <PlaceholderScreen title={TAB_TITLES.info} />;
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title} accessibilityRole="header">
+        {TAB_TITLES.info}
+      </Text>
+
+      <Text style={styles.heading} accessibilityRole="header">
+        So entstehen die Empfehlungen
+      </Text>
+      <Text style={styles.body}>
+        Die App bestimmt Tempo und Takt eines Liedes, entweder aus der Liederdatenbank oder indem
+        sie das Lied über das Mikrofon anhört. Das Tempo vergleicht sie mit den Tempobereichen der
+        Tänze und schlägt dir die passenden Tänze vor. Die Stimmen anderer Nutzerinnen und Nutzer
+        helfen, die Vorschläge zu verbessern.
+      </Text>
+
+      <Text style={styles.heading} accessibilityRole="header">
+        Datenschutz
+      </Text>
+      <Text style={styles.body}>
+        Die Aufnahme wird nur auf deinem Gerät analysiert und nicht gespeichert. Gespeichert werden
+        nur das gemessene Tempo (BPM), die Taktart und deine Stimmen, und zwar anonym.
+      </Text>
+    </ScrollView>
+  );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    padding: 16,
+    gap: 12,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+  },
+  heading: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginTop: 8,
+  },
+  body: {
+    fontSize: 16,
+    lineHeight: 22,
+  },
+});

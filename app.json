@@ -7,6 +7,11 @@
     "icon": "./assets/images/icon.png",
     "scheme": "dancetothemusic",
     "userInterfaceStyle": "automatic",
+    "ios": {
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Die Tanz-App nutzt das Mikrofon, um Tempo und Takt eines Liedes zu erkennen. Die Aufnahme wird nur auf deinem Gerät analysiert und nicht gespeichert."
+      }
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -14,7 +19,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": ["android.permission.RECORD_AUDIO"]
     },
     "web": {
       "output": "static",

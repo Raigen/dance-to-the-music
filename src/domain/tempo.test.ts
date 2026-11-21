@@ -57,4 +57,9 @@ describe('roundBpm', () => {
   ])('rounds %d to %d', (bpm, expected) => {
     expect(roundBpm(bpm)).toBe(expected);
   });
+
+  it('passes non-finite values through unchanged', () => {
+    expect(roundBpm(Number.NaN)).toBeNaN();
+    expect(roundBpm(Number.POSITIVE_INFINITY)).toBe(Number.POSITIVE_INFINITY);
+  });
 });

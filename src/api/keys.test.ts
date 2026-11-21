@@ -12,6 +12,7 @@ describe('queryKeys', () => {
 
   it('returns distinct keys for every factory and argument', () => {
     const keys = [
+      queryKeys.recordings.searches(),
       queryKeys.recordings.search('r1'),
       queryKeys.recordings.search('r2'),
       queryKeys.recordings.byId('r1'),

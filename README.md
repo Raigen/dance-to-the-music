@@ -6,6 +6,7 @@ An app that suggests which dance fits a song, either from a curated song databas
 
 - Node.js LTS (22 or newer) and npm
 - To run the app: [Expo Go](https://expo.dev/go) or a development build on a device/simulator, or a web browser
+- For the local database: Docker (Docker Desktop or another Docker-compatible runtime). The Supabase CLI is installed with `npm install`.
 
 ## Setup
 
@@ -18,6 +19,19 @@ npm start              # starts the Expo dev server; press w for web, a for Andr
 ```
 
 `.env` holds the Supabase URL and anon key and the analyzer mode (`mock` or `native`). The app throws a clear error at startup if a variable is missing or invalid. Until local Supabase is set up, the placeholder values from `.env.example` are enough to start the app.
+
+## Local Supabase
+
+The database runs locally in Docker via the Supabase CLI. Config lives in `supabase/config.toml` (anonymous sign-in is enabled).
+
+```bash
+npm run db:start   # start the local stack; prints the API URL and anon key
+npx supabase status  # show URLs and keys again later
+```
+
+Put `API_URL` and `ANON_KEY` from the output into `.env` as `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Studio runs at http://127.0.0.1:54323.
+
+The first start downloads several Docker images and can take a few minutes.
 
 ## Commands
 
@@ -34,6 +48,10 @@ npm start              # starts the Expo dev server; press w for web, a for Andr
 | `npm run test:watch`   | Jest in watch mode                               |
 | `npm run format`       | Format all files with Prettier                   |
 | `npm run format:check` | Check formatting                                 |
+| `npm run db:start`     | Start local Supabase (Docker)                    |
+| `npm run db:stop`      | Stop local Supabase                              |
+| `npm run db:reset`     | Recreate the local DB from migrations + seed     |
+| `npm run db:test`      | Run the pgTAP tests in `supabase/tests/`         |
 
 ## Folder structure
 

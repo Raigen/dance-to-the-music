@@ -2,23 +2,30 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSizes, radius, spacing } from './theme';
 
-type PrimaryButtonProps = {
+type ButtonProps = {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   /** `large` for prominent single actions such as "Zuhören". */
   size?: 'regular' | 'large';
+  /**
+   * `secondary` is an outlined, low-emphasis button for actions next to a
+   * primary one, such as "Abbrechen" or "Zurücksetzen".
+   */
+  variant?: 'primary' | 'secondary';
   /** Overrides the visible label for screen readers. */
   accessibilityLabel?: string;
 };
 
-export function PrimaryButton({
+export function Button({
   label,
   onPress,
   disabled = false,
   size = 'regular',
+  variant = 'primary',
   accessibilityLabel,
-}: PrimaryButtonProps) {
+}: ButtonProps) {
+  const secondary = variant === 'secondary';
   return (
     <Pressable
       accessibilityRole="button"
@@ -29,11 +36,21 @@ export function PrimaryButton({
       style={({ pressed }) => [
         styles.button,
         size === 'large' && styles.buttonLarge,
-        disabled && styles.disabled,
+        secondary && styles.secondary,
+        disabled && (secondary ? styles.secondaryDisabled : styles.disabled),
         pressed && !disabled && styles.pressed,
       ]}
     >
-      <Text style={[styles.label, size === 'large' && styles.labelLarge]}>{label}</Text>
+      <Text
+        style={[
+          styles.label,
+          size === 'large' && styles.labelLarge,
+          secondary && styles.secondaryLabel,
+          secondary && disabled && styles.secondaryLabelDisabled,
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -56,6 +73,14 @@ const styles = StyleSheet.create({
   disabled: {
     backgroundColor: colors.primaryDisabled,
   },
+  secondary: {
+    backgroundColor: 'transparent',
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+  },
+  secondaryDisabled: {
+    borderColor: colors.primaryDisabled,
+  },
   pressed: {
     opacity: 0.85,
   },
@@ -66,5 +91,11 @@ const styles = StyleSheet.create({
   },
   labelLarge: {
     fontSize: fontSizes.xl,
+  },
+  secondaryLabel: {
+    color: colors.primary,
+  },
+  secondaryLabelDisabled: {
+    color: colors.primaryDisabled,
   },
 });

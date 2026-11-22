@@ -1,0 +1,145 @@
+import { useQueries, type UseQueryResult } from '@tanstack/react-query';
+import { z } from 'zod';
+
+import { DANCES, type Dance, type Meter } from '@/domain/dances';
+import {
+  mergeRecommendation,
+  type DbDanceScore,
+  type Recommendation,
+} from '@/domain/mergeRecommendation';
+import { rankDances } from '@/domain/rankDances';
+import { supabase } from '@/lib/supabase';
+
+import { queryKeys } from './keys';
+import { recordingIdSchema } from './recordings';
+
+/** What all measurements of a recording say about its tempo (view `recording_tempo_summary`, T-206). */
+export interface TempoSummary {
+  readonly medianBpm: number;
+  /** The majority meter; `null` when no measurement knows it or the top meters tie. */
+  readonly meter: Meter | null;
+  readonly measurementCount: number;
+}
+
+// TODO(T-212): derive the row types from the generated `Database` type.
+const danceScoreRowSchema = z
+  .object({
+    dance_slug: z.string(),
+    votes: z.number().int(),
+    share: z.number(),
+    verified: z.boolean(),
+  })
+  .transform((row): DbDanceScore => ({
+    slug: row.dance_slug,
+    votes: row.votes,
+    share: row.share,
+    verified: row.verified,
+  }));
+
+const tempoSummaryRowSchema = z
+  .object({
+    median_bpm: z.number(),
+    meter: z.enum(['triple', 'duple']).nullable(),
+    measurement_count: z.number().int(),
+  })
+  .transform((row): TempoSummary => ({
+    medianBpm: row.median_bpm,
+    meter: row.meter,
+    measurementCount: row.measurement_count,
+  }));
+
+/**
+ * The vote tally of a recording, one entry per voted dance (view
+ * `recording_dance_scores`, T-210). Empty without votes, and for an id that
+ * is not a UUID, which cannot exist.
+ */
+export async function getDanceScores(recordingId: string): Promise<DbDanceScore[]> {
+  if (!recordingIdSchema.safeParse(recordingId).success) return [];
+  const { data, error } = await supabase
+    .from('recording_dance_scores')
+    .select('dance_slug, votes, share, verified')
+    .eq('recording_id', recordingId);
+  if (error) throw error;
+  return z.array(danceScoreRowSchema).parse(data);
+}
+
+/**
+ * The tempo summary of a recording; `null` when it has no measurements, and
+ * for an id that is not a UUID.
+ */
+export async function getTempoSummary(recordingId: string): Promise<TempoSummary | null> {
+  if (!recordingIdSchema.safeParse(recordingId).success) return null;
+  const { data, error } = await supabase
+    .from('recording_tempo_summary')
+    .select('median_bpm, meter, measurement_count')
+    .eq('recording_id', recordingId)
+    .maybeSingle();
+  if (error) throw error;
+  return tempoSummaryRowSchema.nullable().parse(data);
+}
+
+/**
+ * Combines votes and tempo into one recommendation. Verified votes settle it,
+ * so the measurements are only ranked when no dance is verified.
+ */
+export function recommend(
+  scores: DbDanceScore[],
+  tempo: TempoSummary | null,
+  dances: readonly Dance[] = DANCES,
+): Recommendation {
+  const hasVerified = scores.some((score) => score.verified);
+  const measured =
+    hasVerified || tempo === null
+      ? null
+      : rankDances({ bpm: tempo.medianBpm, meter: tempo.meter ?? 'unknown' }, dances);
+  return mergeRecommendation(scores, measured);
+}
+
+export interface RecommendationResult {
+  /** `undefined` until both votes and tempo have loaded. */
+  readonly data: Recommendation | undefined;
+  readonly isPending: boolean;
+  readonly isError: boolean;
+  /** The first error of the two queries. */
+  readonly error: Error | null;
+  /** Refetches both votes and tempo. */
+  readonly refetch: () => Promise<unknown>;
+}
+
+function combineResults([scores, tempo]: [
+  UseQueryResult<DbDanceScore[]>,
+  UseQueryResult<TempoSummary | null>,
+]): RecommendationResult {
+  return {
+    data:
+      scores.data !== undefined && tempo.data !== undefined
+        ? recommend(scores.data, tempo.data)
+        : undefined,
+    isPending: scores.isPending || tempo.isPending,
+    isError: scores.isError || tempo.isError,
+    error: scores.error ?? tempo.error,
+    refetch: () => Promise.all([scores.refetch(), tempo.refetch()]),
+  };
+}
+
+/**
+ * The dance recommendation for a recording, from its votes and its
+ * measurements. Votes and tempo are cached separately (`queryKeys.recordings
+ * .scores` and `.tempo`), so saving a vote or a measurement only needs to
+ * invalidate the part it changed.
+ */
+export function useRecommendation(recordingId: string): RecommendationResult {
+  return useQueries({
+    queries: [
+      {
+        queryKey: queryKeys.recordings.scores(recordingId),
+        queryFn: () => getDanceScores(recordingId),
+      },
+      {
+        queryKey: queryKeys.recordings.tempo(recordingId),
+        queryFn: () => getTempoSummary(recordingId),
+      },
+    ],
+    combine: combineResults,
+  });
+}

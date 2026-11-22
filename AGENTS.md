@@ -21,7 +21,7 @@ Code, identifiers and commits in English; UI texts in German.
 
 ## Stack
 
-Expo (current stable SDK, development build), TypeScript strict, expo-router, TanStack Query, Supabase (Postgres, local via CLI), zod, Jest + React Native Testing Library, pgTAP.
+Expo (current stable SDK, development build), TypeScript strict, expo-router, TanStack Query, TanStack Form (forms, validated with the zod schemas), Supabase (Postgres, local via CLI), zod, Jest + React Native Testing Library, pgTAP.
 
 ## Target structure
 

@@ -29,12 +29,12 @@ The orange numbered markers next to each wireframe refer to the notes below. Ite
 - **Dark mode.** Not designed yet: the theme has no dark colours (#82). Build against the tokens so a dark palette can be swapped in later, and never hard-code `#FFFFFF` or `#000000`.
 - **Navigation chrome** (stack header, tab bar) is the expo-router default. The tab bar circles are placeholders; tab icons are not part of these tickets.
 
-### Missing shared pieces (decide before T-407, T-408 and T-409)
+### Missing shared pieces (T-411, #90)
 
-These designs need two things the shared components from T-402 don't offer. Per AGENTS.md they should not be built inside a screen ticket:
+These designs need two things the shared components from T-402 don't offer. Per AGENTS.md they are not built inside a screen ticket but in T-411 (#90), which T-407, T-408 and T-409 depend on:
 
-- **Secondary button.** Listen ("Abbrechen"), measured ("Tempo per Tippen korrigieren"), tap ("Zurücksetzen") and feedback ("Anderer Tanz …") use an outlined low-emphasis button: 48 px tall, `radius.md`, 1.5 px `colors.primary` border, label in `colors.primary`, weight 600. Proposal: a `variant="secondary"` on `PrimaryButton` (or a `SecondaryButton`) as a small follow-up ticket to T-402.
-- **`ErrorState` with a custom action.** Its button is always "Erneut versuchen". The measured screen's "Messung ungültig." would want "Zurück zum Hören" instead. Until a follow-up adds an action label, use `ErrorState` without `onRetry` there and rely on the header back button.
+- **Secondary button.** Listen ("Abbrechen"), measured ("Tempo per Tippen korrigieren"), tap ("Zurücksetzen") and feedback ("Anderer Tanz …") use an outlined low-emphasis button: 48 px tall, `radius.md`, 1.5 px `colors.primary` border, label in `colors.primary`, weight 600. T-411 adds it as `variant="secondary"` on `PrimaryButton` (or a `SecondaryButton`).
+- **`ErrorState` with a custom action.** Its button is always "Erneut versuchen". T-411 adds an `actionLabel`, so the measured screen's "Messung ungültig." can offer "Zurück zum Hören".
 
 ### Sizes without a token (proposals)
 
@@ -104,7 +104,7 @@ These designs need two things the shared components from T-402 don't offer. Per 
 3. When any shown candidate has `octave ≠ 1`, show the info banner "Evtl. doppeltes/halbes Tempo" with a one-line explanation using `matchedBpm` (e.g. "Bei 87 BPM passt Langsamer Walzer.").
 4. No candidates: `EmptyState` "Kein passender Tanz" with a hint; both actions stay. This is a defensive state: with the octave search, `rankDances` probably returns candidates for every plausible tempo (40–260 BPM), so the 232 BPM in the wireframe is only a stand-in.
 
-- **Error:** _(optional)_ invalid or missing params show `ErrorState` "Messung ungültig." without a retry button; the header back button leads to listen.
+- **Error:** _(optional)_ invalid or missing params show `ErrorState` "Messung ungültig." with the action "Zurück zum Hören" (needs T-411).
 - **Accessibility:** the BPM block is one element, label "87 Schläge pro Minute, 3/4-Takt, Sicherheit 82 Prozent".
 - **Returning from tap:** expo-router modals have no return value. How "Übernehmen" hands the BPM back (for example navigating back to `measured` with new params) is up to the ticket; check the expo-router docs for the SDK in `package.json`.
 

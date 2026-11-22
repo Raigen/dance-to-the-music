@@ -19,10 +19,14 @@ export interface Recording {
   readonly durationMs: number | null;
 }
 
+// Postgres accepts any 8-4-4-4-12 hex string as `uuid`; `z.uuid()` would also
+// demand the RFC version and variant bits, which hand-written seed ids lack.
+const recordingIdSchema = z.guid();
+
 // TODO(T-212): derive the row type from the generated `Database` type.
 const recordingRowSchema = z
   .object({
-    id: z.uuid(),
+    id: recordingIdSchema,
     isrc: z.string().nullable(),
     title: z.string(),
     artist: z.string(),
@@ -42,27 +46,29 @@ const RECORDING_COLUMNS = 'id, isrc, title, artist, version_label, duration_ms';
 
 const searchQuerySchema = z.string().trim().min(MIN_SEARCH_LENGTH);
 
-const recordingIdSchema = z.uuid();
-
-/** Blank optional text counts as "not given". */
-const optionalText = z
-  .string()
-  .trim()
-  .optional()
-  .transform((value) => value || null);
+/** Optional text: blank or missing counts as "not given" and becomes `null`. */
+function optionalText() {
+  return z
+    .string()
+    .nullish()
+    .transform((value) => value?.trim() || null);
+}
 
 export const recordingInputSchema = z.object({
-  title: z.string().trim().min(1),
-  artist: z.string().trim().min(1),
-  isrc: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/)
-    .optional()
-    .or(z.literal('').transform(() => undefined))
-    .transform((value) => value ?? null),
-  versionLabel: optionalText,
+  title: z.string().trim().min(1, 'Bitte gib einen Titel ein.'),
+  artist: z.string().trim().min(1, 'Bitte gib einen Interpreten ein.'),
+  isrc: optionalText()
+    .transform((value) => value?.toUpperCase() ?? null)
+    .pipe(
+      z
+        .string()
+        .regex(
+          /^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/,
+          'Die ISRC besteht aus 12 Zeichen, z. B. DEDEM2600001.',
+        )
+        .nullable(),
+    ),
+  versionLabel: optionalText(),
 });
 
 /** What a caller passes to create or find a recording. */
@@ -80,13 +86,17 @@ export async function searchRecordings(q: string): Promise<Recording[]> {
   return z.array(recordingRowSchema).parse(data);
 }
 
-/** Loads one recording; resolves to `null` when it does not exist. */
+/**
+ * Loads one recording; resolves to `null` when it does not exist. An id that
+ * is not a UUID (e.g. a mistyped deep link) cannot exist, so it gives `null`
+ * too instead of an error that the query would retry.
+ */
 export async function getRecording(id: string): Promise<Recording | null> {
-  const recordingId = recordingIdSchema.parse(id);
+  if (!recordingIdSchema.safeParse(id).success) return null;
   const { data, error } = await supabase
     .from('recordings')
     .select(RECORDING_COLUMNS)
-    .eq('id', recordingId)
+    .eq('id', id)
     .maybeSingle();
   if (error) throw error;
   return recordingRowSchema.nullable().parse(data);

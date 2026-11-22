@@ -143,13 +143,25 @@ describe('useRecording', () => {
     expect(result.current.data).toBeNull();
   });
 
-  it('does not query for an id that is not a UUID', async () => {
+  it('returns null without querying for an id that is not a UUID', async () => {
     const { wrapper } = createWrapper();
 
     const { result } = await renderHook(() => useRecording('new'), { wrapper });
 
-    await waitFor(() => expect(result.current.isError).toBe(true));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toBeNull();
     expect(from).not.toHaveBeenCalled();
+  });
+
+  it('accepts ids without RFC version bits, as Postgres does', async () => {
+    const seedId = '00000000-0000-0000-0000-000000000001';
+    mockSelectSingle({ data: { ...ROW, id: seedId }, error: null });
+    const { wrapper } = createWrapper();
+
+    const { result } = await renderHook(() => useRecording(seedId), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.id).toBe(seedId);
   });
 });
 
@@ -178,17 +190,42 @@ describe('useUpsertRecording', () => {
     });
   });
 
-  it('rejects invalid input without calling the database', async () => {
+  it('rejects invalid input with German messages, without calling the database', async () => {
     const { wrapper } = createWrapper();
     const { result } = await renderHook(() => useUpsertRecording(), { wrapper });
 
     await act(async () => {
       await expect(
         result.current.mutateAsync({ title: ' ', artist: 'Demo Orchester', isrc: 'nope' }),
-      ).rejects.toThrow();
+      ).rejects.toMatchObject({
+        issues: [
+          expect.objectContaining({ path: ['title'], message: 'Bitte gib einen Titel ein.' }),
+          expect.objectContaining({ path: ['isrc'], message: expect.stringContaining('ISRC') }),
+        ],
+      });
     });
 
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([' ', '', null, undefined])('treats ISRC %j as not given', async (isrc) => {
+    rpc.mockResolvedValue({ data: RECORDING_ID, error: null });
+    const { wrapper } = createWrapper();
+    const { result } = await renderHook(() => useUpsertRecording(), { wrapper });
+
+    await act(async () => {
+      await result.current.mutateAsync({
+        title: 'Mondscheinwalzer',
+        artist: 'Demo Orchester',
+        isrc,
+        versionLabel: null,
+      });
+    });
+
+    expect(rpc).toHaveBeenCalledWith(
+      'upsert_recording',
+      expect.objectContaining({ p_isrc: null, p_version_label: null }),
+    );
   });
 
   it('invalidates all searches after saving', async () => {

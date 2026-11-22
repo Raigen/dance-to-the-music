@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(12);
 
 select has_view('public', 'recording_dance_scores', 'recording_dance_scores view exists');
 
@@ -24,7 +24,8 @@ values
   ('00000000-0000-0000-0000-0000000000f1', 'Drei von vier', 'Testband'),
   ('00000000-0000-0000-0000-0000000000f2', 'Zwei von zwei', 'Testband'),
   ('00000000-0000-0000-0000-0000000000f3', 'Drei von sechs', 'Testband'),
-  ('00000000-0000-0000-0000-0000000000f4', 'Ohne Stimmen', 'Testband');
+  ('00000000-0000-0000-0000-0000000000f4', 'Ohne Stimmen', 'Testband'),
+  ('00000000-0000-0000-0000-0000000000f5', 'Drei von fünf', 'Testband');
 
 -- Users first_user..last_user each vote for dance_slug on the recording.
 create function pg_temp.votes(recording_id uuid, dance_slug text, first_user int, last_user int)
@@ -45,6 +46,9 @@ select pg_temp.votes('00000000-0000-0000-0000-0000000000f2', 'test-cha-cha', 1, 
 select pg_temp.votes('00000000-0000-0000-0000-0000000000f3', 'test-cha-cha', 1, 3);
 select pg_temp.votes('00000000-0000-0000-0000-0000000000f3', 'test-discofox', 4, 5);
 select pg_temp.votes('00000000-0000-0000-0000-0000000000f3', 'test-jive', 6, 6);
+-- f5: 3 cha-cha, 2 discofox
+select pg_temp.votes('00000000-0000-0000-0000-0000000000f5', 'test-cha-cha', 1, 3);
+select pg_temp.votes('00000000-0000-0000-0000-0000000000f5', 'test-discofox', 4, 5);
 
 create function pg_temp.score(recording_id uuid, dance_slug text)
 returns public.recording_dance_scores
@@ -78,6 +82,12 @@ select results_eq(
   '3 of 6 votes is not verified (share too low)'
 );
 
+select results_eq(
+  $$select votes, share, verified from pg_temp.score('00000000-0000-0000-0000-0000000000f5', 'test-cha-cha')$$,
+  $$values (3, 0.6::numeric, true)$$,
+  '3 of 5 votes is verified (share exactly at the threshold)'
+);
+
 select is(
   (select sum(share) from public.recording_dance_scores
     where recording_id = '00000000-0000-0000-0000-0000000000f3'),
@@ -106,9 +116,9 @@ select is(
   'votes of other recordings do not leak into a recording'
 );
 
-select is(
-  (select reloptions from pg_class where oid = 'public.recording_dance_scores'::regclass),
-  array['security_invoker=true'],
+select ok(
+  (select 'security_invoker=true' = any(reloptions)
+    from pg_class where oid = 'public.recording_dance_scores'::regclass),
   'the view runs with the caller''s rights, so row level security applies'
 );
 

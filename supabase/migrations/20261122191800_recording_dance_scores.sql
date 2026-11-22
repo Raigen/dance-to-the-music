@@ -8,6 +8,9 @@ as $$
   select 3, 0.6;
 $$;
 
+-- security_invoker so the caller's RLS applies. This assumes callers may read
+-- all rows of dance_votes (T-208: select for authenticated); if they could only
+-- see their own votes, votes and share would be computed from those alone.
 create view public.recording_dance_scores
 with (security_invoker = true)
 as

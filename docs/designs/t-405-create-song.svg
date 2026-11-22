@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1272" height="844" viewBox="0 0 1272 844" role="img" aria-label="T-405 Create song wireframes">
+<title>T-405 Create song wireframes</title>
+<rect x="0" y="0" width="1272" height="844" rx="0" fill="#FAFAFC"/>
+<g transform="translate(40,64)">
+<rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
+<clipPath id="clip40"><rect x="0" y="0" width="360" height="740" rx="22"/></clipPath>
+<g clip-path="url(#clip40)">
+<rect x="0" y="0" width="360" height="740" rx="0" fill="#FFFFFF"/>
+<text x="16" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1C1B1F" font-weight="600" text-anchor="start">9:41</text>
+<text x="344" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10" fill="#1C1B1F" font-weight="400" text-anchor="end">▮▮▮</text>
+<line x1="0" y1="80" x2="360" y2="80" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="59" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" fill="#5B3FA8" font-weight="400" text-anchor="start">‹</text>
+<text x="34" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="400" text-anchor="start">Suchen</text>
+<text x="180.0" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="17" fill="#1C1B1F" font-weight="600" text-anchor="middle">Lied anlegen</text>
+<rect x="16" y="96" width="328" height="40" rx="8" fill="#F4F2F7"/>
+<rect x="16" y="96" width="4" height="40" rx="2" fill="#5B3FA8"/>
+<text x="30" y="121" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="500" text-anchor="start">Messung: 126 BPM · gerader Takt</text>
+<text x="16" y="166" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">Titel *</text>
+<rect x="16" y="174" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
+<text x="28" y="204" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Demo: Xylofon</text>
+<text x="16" y="252" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">Interpret *</text>
+<rect x="16" y="260" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
+<text x="28" y="290" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Die Beispiele</text>
+<text x="16" y="338" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">Version (optional)</text>
+<rect x="16" y="346" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
+<text x="28" y="376" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="start">z. B. Radio Edit, Live</text>
+<text x="16" y="424" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">ISRC (optional)</text>
+<rect x="16" y="432" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
+<text x="28" y="462" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">DEDEM2600042</text>
+<text x="16" y="498" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5F5B66" font-weight="400" text-anchor="start">12 Zeichen, z. B. DEDEM2600001</text>
+<rect x="16" y="676" width="328" height="48" rx="8" fill="#5B3FA8"/>
+<text x="180.0" y="705.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Speichern</text>
+</g>
+<line x1="366" y1="116" x2="372" y2="116" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="116" r="10" fill="#C2410C"/><text x="382" y="120.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<line x1="366" y1="458" x2="372" y2="458" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="458" r="10" fill="#C2410C"/><text x="382" y="462.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<line x1="366" y1="700" x2="372" y2="700" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="700" r="10" fill="#C2410C"/><text x="382" y="704.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+</g>
+<text x="220.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Ausgefüllt (mit Messung)</text>
+<g transform="translate(456,64)">
+<rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
+<clipPath id="clip456"><rect x="0" y="0" width="360" height="740" rx="22"/></clipPath>
+<g clip-path="url(#clip456)">
+<rect x="0" y="0" width="360" height="740" rx="0" fill="#FFFFFF"/>
+<text x="16" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1C1B1F" font-weight="600" text-anchor="start">9:41</text>
+<text x="344" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10" fill="#1C1B1F" font-weight="400" text-anchor="end">▮▮▮</text>
+<line x1="0" y1="80" x2="360" y2="80" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="59" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" fill="#5B3FA8" font-weight="400" text-anchor="start">‹</text>
+<text x="34" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="400" text-anchor="start">Suchen</text>
+<text x="180.0" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="17" fill="#1C1B1F" font-weight="600" text-anchor="middle">Lied anlegen</text>
+<text x="16" y="110" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">Titel *</text>
+<rect x="16" y="118" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#B3261E" stroke-width="2"/>
+<text x="28" y="148" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start"></text>
+<text x="16" y="184" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#B3261E" font-weight="400" text-anchor="start">Bitte gib einen Titel ein.</text>
+<text x="16" y="218" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">Interpret *</text>
+<rect x="16" y="226" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
+<text x="28" y="256" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Die Beispiele</text>
+<text x="16" y="304" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">Version (optional)</text>
+<rect x="16" y="312" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
+<text x="28" y="342" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="start">z. B. Radio Edit, Live</text>
+<text x="16" y="390" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">ISRC (optional)</text>
+<rect x="16" y="398" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#B3261E" stroke-width="2"/>
+<text x="28" y="428" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">DE-123</text>
+<text x="16" y="464" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#B3261E" font-weight="400" text-anchor="start">Die ISRC muss genau 12 Zeichen haben.</text>
+<rect x="16" y="676" width="328" height="48" rx="8" fill="#5B3FA8"/>
+<text x="180.0" y="705.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Speichern</text>
+</g>
+<line x1="366" y1="140" x2="372" y2="140" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="140" r="10" fill="#C2410C"/><text x="382" y="144.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+</g>
+<text x="636.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Validierungsfehler</text>
+<g transform="translate(872,64)">
+<rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
+<clipPath id="clip872"><rect x="0" y="0" width="360" height="740" rx="22"/></clipPath>
+<g clip-path="url(#clip872)">
+<rect x="0" y="0" width="360" height="740" rx="0" fill="#FFFFFF"/>
+<text x="16" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1C1B1F" font-weight="600" text-anchor="start">9:41</text>
+<text x="344" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10" fill="#1C1B1F" font-weight="400" text-anchor="end">▮▮▮</text>
+<line x1="0" y1="80" x2="360" y2="80" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="59" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" fill="#5B3FA8" font-weight="400" text-anchor="start">‹</text>
+<text x="34" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="400" text-anchor="start">Suchen</text>
+<text x="180.0" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="17" fill="#1C1B1F" font-weight="600" text-anchor="middle">Lied anlegen</text>
+<text x="16" y="110" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">Titel *</text>
+<rect x="16" y="118" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
+<text x="28" y="148" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Demo: Xylofon</text>
+<text x="16" y="196" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">Interpret *</text>
+<rect x="16" y="204" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
+<text x="28" y="234" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Die Beispiele</text>
+<text x="16" y="282" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">Version (optional)</text>
+<rect x="16" y="290" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
+<text x="28" y="320" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="start">z. B. Radio Edit, Live</text>
+<text x="16" y="368" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">ISRC (optional)</text>
+<rect x="16" y="376" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
+<text x="28" y="406" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">DEDEM2600042</text>
+<rect x="16" y="440" width="328" height="44" rx="8" fill="#F4F2F7"/>
+<rect x="16" y="440" width="4" height="44" rx="2" fill="#B3261E"/>
+<text x="30" y="467" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#B3261E" font-weight="500" text-anchor="start">Speichern fehlgeschlagen. Bitte erneut versuchen.</text>
+<rect x="16" y="676" width="328" height="48" rx="8" fill="#5B3FA8"/>
+<text x="180.0" y="705.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Speichern</text>
+</g>
+<line x1="366" y1="436" x2="372" y2="436" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="436" r="10" fill="#C2410C"/><text x="382" y="440.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+</g>
+<text x="1052.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Speicherfehler</text>
+</svg>

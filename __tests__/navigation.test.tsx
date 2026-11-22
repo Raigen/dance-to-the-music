@@ -11,9 +11,15 @@ import MeasuredScreen from '../app/measured';
 import RecordingScreen from '../app/recording/[id]';
 import NewRecordingScreen from '../app/recording/new';
 import TapScreen from '../app/tap';
+import { queryClient } from '@/lib/queryClient';
 
 // jest.setup.ts stubs out Stack; these tests need the real navigators.
 jest.unmock('expo-router');
+// The root layout waits for a Supabase session; these tests start signed in.
+jest.mock('@/lib/auth', () => ({ ensureSession: jest.fn(async () => ({})) }));
+
+// Each test starts without a cached session, so the root layout's gate runs.
+afterEach(() => queryClient.clear());
 
 const appRoutes = {
   _layout: rootLayout,
@@ -33,8 +39,8 @@ describe('tabs', () => {
   it('opens the listen tab on start', async () => {
     const router = await renderRouter(appRoutes, { initialUrl: '/' });
 
+    expect(await screen.findByRole('header', { name: 'Hören' })).toBeOnTheScreen();
     expect(router.getPathname()).toBe('/listen');
-    expect(screen.getByRole('header', { name: 'Hören' })).toBeOnTheScreen();
   });
 
   it.each([
@@ -46,10 +52,12 @@ describe('tabs', () => {
     const router = await renderRouter(appRoutes, { initialUrl: '/listen' });
 
     // React Navigation labels tab buttons "<title>, tab, <n> of <total>".
-    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${title}, tab`) }));
+    await fireEvent.press(
+      await screen.findByRole('button', { name: new RegExp(`^${title}, tab`) }),
+    );
 
     expect(router.getPathname()).toBe(path);
-    expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: title })).toBeOnTheScreen();
   });
 });
 
@@ -62,7 +70,7 @@ describe('stack routes', () => {
   ])('opens %s with title "%s"', async (path, title) => {
     const router = await renderRouter(appRoutes, { initialUrl: path });
 
+    expect(await screen.findByRole('header', { name: title })).toBeOnTheScreen();
     expect(router.getPathname()).toBe(path);
-    expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
   });
 });

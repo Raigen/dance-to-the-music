@@ -13,6 +13,7 @@ const recordingSearches = () => [...recordingsRoot, 'search'] as const;
 const recordingDetail = (id: string) => [...recordingsRoot, 'detail', id] as const;
 
 export const queryKeys = {
+  session: ['session'] as const,
   recordings: {
     /** Prefix of every search, for invalidating all of them at once. */
     searches: recordingSearches,

@@ -22,6 +22,7 @@ describe('queryKeys', () => {
       queryKeys.recordings.tempo('r1'),
       queryKeys.recordings.tempo('r2'),
       queryKeys.dances.all,
+      queryKeys.session,
     ];
     const serialized = keys.map((key) => JSON.stringify(key));
 

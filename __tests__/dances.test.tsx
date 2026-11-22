@@ -37,8 +37,8 @@ describe('DancesScreen', () => {
 
     const headers = screen.getAllByRole('header').map((header) => header.props.children);
     expect(headers).toEqual(['Standard', 'Latein', 'Gesellschaftstänze']);
-    const rows = screen.getAllByLabelText(/pro Minute|Tempo noch nicht hinterlegt/);
-    expect(rows.map((row) => row.props.accessibilityLabel.split(',')[0])).toEqual([
+    const names = screen.getAllByText(/^(Langsamer Walzer|Tango|Samba|Discofox)$/);
+    expect(names.map((name) => name.props.children)).toEqual([
       'Langsamer Walzer',
       'Tango',
       'Samba',
@@ -65,7 +65,7 @@ describe('DancesScreen', () => {
     expect(screen.getByText('3/4')).toBeOnTheScreen();
     expect(
       screen.getByLabelText(
-        'Langsamer Walzer, 3/4-Takt, 28 bis 30 Takte pro Minute, 84 bis 90 Schläge pro Minute',
+        'Langsamer Walzer, Dreivierteltakt, 28 bis 30 Takte pro Minute, 84 bis 90 Schläge pro Minute',
       ),
     ).toBeOnTheScreen();
   });
@@ -77,7 +77,9 @@ describe('DancesScreen', () => {
 
     expect(screen.getByText('Tempo noch nicht hinterlegt')).toBeOnTheScreen();
     expect(screen.queryByText(/TPM/)).not.toBeOnTheScreen();
-    expect(screen.getByLabelText('Salsa, 4/4-Takt, Tempo noch nicht hinterlegt')).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('Salsa, Viervierteltakt, Tempo noch nicht hinterlegt'),
+    ).toBeOnTheScreen();
   });
 
   it('formats fractional tempi with a German decimal comma', async () => {

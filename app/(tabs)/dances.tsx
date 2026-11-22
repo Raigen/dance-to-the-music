@@ -1,10 +1,12 @@
+import { useMemo } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { useDances } from '@/api/dances';
 import { LoadingState } from '@/components/LoadingState';
+import { Screen } from '@/components/Screen';
 import { colors, fontSizes, spacing } from '@/components/theme';
 import type { Dance, DanceCategory } from '@/domain/dances';
-import { roundBpm, tpmToBpm } from '@/domain/tempo';
+import { tpmToBpm } from '@/domain/tempo';
 
 const CATEGORY_TITLES: Record<DanceCategory, string> = {
   standard: 'Standard',
@@ -16,6 +18,13 @@ const CATEGORY_ORDER: readonly DanceCategory[] = ['standard', 'latin', 'social']
 
 const NO_TEMPO = 'Tempo noch nicht hinterlegt';
 
+/** Spelled out so screen readers don't read "3/4" as a date or fraction. */
+const SPOKEN_TIME_SIGNATURES: Record<Dance['beatsPerBar'], string> = {
+  2: 'Zweivierteltakt',
+  3: 'Dreivierteltakt',
+  4: 'Viervierteltakt',
+};
+
 type DanceSection = { title: string; data: Dance[] };
 
 /** Groups the dances by category, keeping their order within each category. */
@@ -26,8 +35,9 @@ function toSections(dances: readonly Dance[]): DanceSection[] {
   })).filter((section) => section.data.length > 0);
 }
 
-function formatNumber(value: number): string {
-  return String(roundBpm(value)).replace('.', ',');
+/** One decimal place at most, with a German decimal comma. */
+function formatTempo(value: number): string {
+  return String(Math.round(value * 10) / 10).replace('.', ',');
 }
 
 type TempoRanges = { tpm: [string, string]; bpm: [string, string] };
@@ -35,10 +45,10 @@ type TempoRanges = { tpm: [string, string]; bpm: [string, string] };
 function tempoRanges(dance: Dance): TempoRanges | null {
   if (dance.tpmMin === null || dance.tpmMax === null) return null;
   return {
-    tpm: [formatNumber(dance.tpmMin), formatNumber(dance.tpmMax)],
+    tpm: [formatTempo(dance.tpmMin), formatTempo(dance.tpmMax)],
     bpm: [
-      formatNumber(tpmToBpm(dance.tpmMin, dance.beatsPerBar)),
-      formatNumber(tpmToBpm(dance.tpmMax, dance.beatsPerBar)),
+      formatTempo(tpmToBpm(dance.tpmMin, dance.beatsPerBar)),
+      formatTempo(tpmToBpm(dance.tpmMax, dance.beatsPerBar)),
     ],
   };
 }
@@ -57,7 +67,7 @@ function DanceRow({ dance }: { dance: Dance }) {
     <View
       style={styles.row}
       accessible
-      accessibilityLabel={`${dance.nameDe}, ${timeSignature}-Takt, ${tempoLabel}`}
+      accessibilityLabel={`${dance.nameDe}, ${SPOKEN_TIME_SIGNATURES[dance.beatsPerBar]}, ${tempoLabel}`}
     >
       <View style={styles.rowHeader}>
         <Text style={styles.name}>{dance.nameDe}</Text>
@@ -70,19 +80,20 @@ function DanceRow({ dance }: { dance: Dance }) {
 
 export default function DancesScreen() {
   const { data: dances } = useDances();
+  const sections = useMemo(() => (dances ? toSections(dances) : []), [dances]);
 
   if (!dances) {
     return (
-      <View style={styles.root}>
+      <Screen>
         <LoadingState message="Tänze werden geladen …" />
-      </View>
+      </Screen>
     );
   }
 
   return (
     <SectionList
       style={styles.root}
-      sections={toSections(dances)}
+      sections={sections}
       keyExtractor={(dance) => dance.slug}
       stickySectionHeadersEnabled
       renderSectionHeader={({ section }) => (

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from './PrimaryButton';
+import { Button } from './Button';
 import { colors, fontSizes, spacing } from './theme';
 
 type ErrorStateProps = {
@@ -27,7 +27,7 @@ export function ErrorState({
       <Text style={styles.message} accessibilityRole="alert" accessibilityLiveRegion="assertive">
         {message}
       </Text>
-      {onRetry && <PrimaryButton label={actionLabel} onPress={onRetry} />}
+      {onRetry && <Button label={actionLabel} onPress={onRetry} />}
     </View>
   );
 }

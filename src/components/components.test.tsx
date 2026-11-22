@@ -5,7 +5,7 @@ import { DanceCandidateRow } from './DanceCandidateRow';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
 import { LoadingState } from './LoadingState';
-import { PrimaryButton } from './PrimaryButton';
+import { Button } from './Button';
 import { Screen } from './Screen';
 import { colors } from './theme';
 
@@ -20,17 +20,17 @@ describe('Screen', () => {
   });
 });
 
-describe('PrimaryButton', () => {
+describe('Button', () => {
   it('is an accessible button that calls onPress', async () => {
     const onPress = jest.fn();
-    await render(<PrimaryButton label="Zuhören" onPress={onPress} />);
+    await render(<Button label="Zuhören" onPress={onPress} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Zuhören' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   it('does not call onPress when disabled', async () => {
     const onPress = jest.fn();
-    await render(<PrimaryButton label="Zuhören" onPress={onPress} disabled />);
+    await render(<Button label="Zuhören" onPress={onPress} disabled />);
     const button = screen.getByRole('button', { name: 'Zuhören' });
     expect(button).toBeDisabled();
     await fireEvent.press(button);
@@ -39,7 +39,7 @@ describe('PrimaryButton', () => {
 
   it('renders the secondary variant as an outlined accessible button that calls onPress', async () => {
     const onPress = jest.fn();
-    await render(<PrimaryButton label="Abbrechen" onPress={onPress} variant="secondary" />);
+    await render(<Button label="Abbrechen" onPress={onPress} variant="secondary" />);
     const button = screen.getByRole('button', { name: 'Abbrechen' });
     expect(button).toHaveStyle({
       backgroundColor: 'transparent',
@@ -53,9 +53,7 @@ describe('PrimaryButton', () => {
 
   it('does not call onPress when the secondary variant is disabled', async () => {
     const onPress = jest.fn();
-    await render(
-      <PrimaryButton label="Abbrechen" onPress={onPress} variant="secondary" disabled />,
-    );
+    await render(<Button label="Abbrechen" onPress={onPress} variant="secondary" disabled />);
     const button = screen.getByRole('button', { name: 'Abbrechen' });
     expect(button).toBeDisabled();
     expect(button).toHaveStyle({ borderColor: colors.primaryDisabled });
@@ -136,7 +134,7 @@ describe('EmptyState', () => {
       <EmptyState
         title="Noch keine Daten"
         description="Hilf mit!"
-        action={<PrimaryButton label="Lied anlegen" onPress={jest.fn()} />}
+        action={<Button label="Lied anlegen" onPress={jest.fn()} />}
       />,
     );
     expect(screen.getByRole('header', { name: 'Noch keine Daten' })).toBeOnTheScreen();

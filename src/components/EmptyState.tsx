@@ -6,7 +6,7 @@ import { colors, fontSizes, spacing } from './theme';
 type EmptyStateProps = {
   title: string;
   description?: string;
-  /** Optional call to action, e.g. a PrimaryButton. */
+  /** Optional call to action, e.g. a Button. */
   action?: ReactNode;
 };
 

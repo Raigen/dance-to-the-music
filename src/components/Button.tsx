@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSizes, radius, spacing } from './theme';
 
-type PrimaryButtonProps = {
+type ButtonProps = {
   label: string;
   onPress: () => void;
   disabled?: boolean;
@@ -17,14 +17,14 @@ type PrimaryButtonProps = {
   accessibilityLabel?: string;
 };
 
-export function PrimaryButton({
+export function Button({
   label,
   onPress,
   disabled = false,
   size = 'regular',
   variant = 'primary',
   accessibilityLabel,
-}: PrimaryButtonProps) {
+}: ButtonProps) {
   const secondary = variant === 'secondary';
   return (
     <Pressable

@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(14);
 
 select has_table('public', 'measurements', 'measurements table exists');
 
@@ -80,13 +80,27 @@ select lives_ok(
   'a measurement without a known recording is accepted'
 );
 
-select pg_temp.insert_measurement(120, 0.8, '00000000-0000-0000-0000-0000000000b1');
+insert into public.measurements (id, recording_id, bpm, source, user_id)
+values (
+  '00000000-0000-0000-0000-0000000000c1',
+  '00000000-0000-0000-0000-0000000000b1',
+  120,
+  'tap',
+  '00000000-0000-0000-0000-0000000000a1'
+);
+
+select is(
+  (select count(*)::int from public.measurements
+   where id = '00000000-0000-0000-0000-0000000000c1'),
+  1,
+  'the measurement linked to the recording exists before the delete'
+);
 
 delete from public.recordings where id = '00000000-0000-0000-0000-0000000000b1';
 
 select is(
   (select count(*)::int from public.measurements
-   where recording_id = '00000000-0000-0000-0000-0000000000b1'),
+   where id = '00000000-0000-0000-0000-0000000000c1'),
   0,
   'deleting a recording deletes its measurements'
 );

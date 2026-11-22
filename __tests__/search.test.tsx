@@ -162,6 +162,31 @@ describe('search screen', () => {
     });
   });
 
+  it.each([
+    ['triple', '3/4-Takt'],
+    ['unknown', 'Takt unbekannt'],
+    ['constructor', 'Takt unbekannt'],
+  ])('labels meter %j as "%s"', async (meter, label) => {
+    await renderSearch(`/search?measurementBpm=93&meter=${meter}`);
+
+    expect(screen.getByText(`Messung: 93 BPM · ${label}`)).toBeOnTheScreen();
+  });
+
+  it('carries the measurement on to a new song', async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    await renderSearch('/search?measurementBpm=93&meter=triple');
+
+    await type('Demo: Xylofon');
+    await settle();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Lied anlegen' }));
+
+    expect(JSON.parse(screen.getByTestId('params').props.children)).toEqual({
+      title: 'Demo: Xylofon',
+      measurementBpm: '93',
+      meter: 'triple',
+    });
+  });
+
   it('shows no measurement banner without a valid BPM', async () => {
     await renderSearch('/search?measurementBpm=abc&meter=triple');
 
@@ -209,5 +234,21 @@ describe('search screen', () => {
     expect(screen.getByLabelText('Suche läuft')).toBeOnTheScreen();
     expect(screen.queryByText('2 Treffer')).not.toBeOnTheScreen();
     expect(screen.getByText('Demo: Sommerwalzer')).toBeOnTheScreen();
+  });
+
+  it('drops the old hits for an unrelated search', async () => {
+    await renderSearch();
+    await type('Demo');
+    await settle();
+    expect(await screen.findByText('2 Treffer')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Suche löschen' }));
+    await settle();
+    rpc.mockReturnValue(new Promise(() => {}));
+    await type('Walzer');
+    await settle();
+
+    expect(screen.getByLabelText('Suche läuft')).toBeOnTheScreen();
+    expect(screen.queryByText('Demo: Sommerwalzer')).not.toBeOnTheScreen();
   });
 });

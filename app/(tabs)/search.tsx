@@ -42,7 +42,7 @@ function parseMeasurement(params: Record<string, string | string[] | undefined>)
   const meter = first(params.meter);
   const measurement: Measurement = {
     measurementBpm: String(bpm),
-    meter: meter && meter in METER_LABELS ? (meter as MeasurementMeter) : 'unknown',
+    meter: meter && Object.hasOwn(METER_LABELS, meter) ? (meter as MeasurementMeter) : 'unknown',
   };
   return measurement;
 }
@@ -72,10 +72,12 @@ export default function SearchScreen() {
   const results = search.data;
   const count = search.isPlaceholderData ? undefined : results?.length;
 
-  // iOS has no live regions, so announce the result count explicitly.
+  // iOS has no live regions, and "Keine Treffer" has none either: announce explicitly.
   useEffect(() => {
     if (!tooShort && count !== undefined) {
-      AccessibilityInfo.announceForAccessibility(hitCountLabel(count));
+      AccessibilityInfo.announceForAccessibility(
+        count === 0 ? 'Keine Treffer' : hitCountLabel(count),
+      );
     }
   }, [tooShort, count, query]);
 
@@ -83,7 +85,7 @@ export default function SearchScreen() {
     router.push({ pathname: '/recording/[id]', params: { id: recording.id, ...measurement } });
 
   const createRecording = () =>
-    router.push({ pathname: '/recording/new', params: { title: query, ...measurement } });
+    router.push({ pathname: '/recording/new', params: { title: text.trim(), ...measurement } });
 
   let content;
   if (tooShort) {

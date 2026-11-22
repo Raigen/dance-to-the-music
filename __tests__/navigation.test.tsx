@@ -17,6 +17,10 @@ import { queryClient } from '@/lib/queryClient';
 jest.unmock('expo-router');
 // The root layout waits for a Supabase session; these tests start signed in.
 jest.mock('@/lib/auth', () => ({ ensureSession: jest.fn(async () => ({})) }));
+// The dances tab would otherwise query Supabase.
+jest.mock('@/api/dances', () => ({
+  useDances: () => ({ data: jest.requireActual('@/domain/dances').DANCES }),
+}));
 
 // Each test starts without a cached session, so the root layout's gate runs.
 afterEach(() => queryClient.clear());
@@ -57,7 +61,8 @@ describe('tabs', () => {
     );
 
     expect(router.getPathname()).toBe(path);
-    expect(await screen.findByRole('header', { name: title })).toBeOnTheScreen();
+    // The tab navigator's header title has role "heading".
+    expect(await screen.findByRole('heading', { name: title })).toBeOnTheScreen();
   });
 });
 

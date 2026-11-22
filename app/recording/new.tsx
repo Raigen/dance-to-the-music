@@ -97,19 +97,22 @@ export default function NewRecordingScreen() {
     // Validate on submit; after the first submit, re-validate on every change.
     validationLogic: revalidateLogic({ mode: 'submit', modeAfterSubmission: 'change' }),
     validators: { onDynamic: recordingInputSchema },
-    onSubmit: ({ value }) => {
-      if (upsert.isPending) return;
-      upsert.mutate(value, {
-        onSuccess: (id) => router.replace({ pathname: '/recording/[id]', params: { id } }),
-        // Android reads the error banner's live region; iOS has none.
-        onError: () => {
-          if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(SAVE_FAILED);
-        },
-      });
+    // Awaited so `isSubmitting` covers the save, not just validation.
+    onSubmit: async ({ value }) => {
+      try {
+        const id = await upsert.mutateAsync(value);
+        router.replace({ pathname: '/recording/[id]', params: { id } });
+      } catch {
+        // The error banner shows `upsert.isError`. Android reads its live
+        // region; iOS has none, so announce there.
+        if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(SAVE_FAILED);
+      }
     },
     onSubmitInvalid: ({ formApi }) => {
       const messages = FIELDS.map((field) => firstError(formApi.getFieldMeta(field)?.errors));
       const firstInvalid = FIELDS.find((_, index) => messages[index]);
+      // The schema is flat, so every error belongs to one of FIELDS. A future
+      // form-level refine needs its own message here.
       if (!firstInvalid) return;
       const inputs = {
         title: titleInput,
@@ -122,7 +125,11 @@ export default function NewRecordingScreen() {
     },
   });
 
-  const submit = () => form.handleSubmit();
+  // `form.state` is read live (not from the last render), so a second tap
+  // while validating or saving is ignored.
+  const submit = () => {
+    if (!form.state.isSubmitting) void form.handleSubmit();
+  };
 
   const nextFieldProps = { returnKeyType: 'next', submitBehavior: 'submit' } as const;
 
@@ -199,11 +206,15 @@ export default function NewRecordingScreen() {
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: footerPaddingBottom }]}>
         {upsert.isError && <Banner tone="error" message={SAVE_FAILED} />}
-        <Button
-          label={upsert.isPending ? 'Wird gespeichert …' : 'Speichern'}
-          onPress={submit}
-          disabled={upsert.isPending}
-        />
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(isSubmitting) => (
+            <Button
+              label={isSubmitting ? 'Wird gespeichert …' : 'Speichern'}
+              onPress={submit}
+              disabled={isSubmitting}
+            />
+          )}
+        </form.Subscribe>
       </View>
     </KeyboardAvoidingView>
   );

@@ -1,14 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  Keyboard,
   KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   View,
   type TextInputInstance,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { recordingInputSchema, useUpsertRecording } from '@/api/recordings';
 import { Banner } from '@/components/Banner';
@@ -25,13 +28,34 @@ type Errors = Partial<Record<Field, string>>;
 
 const SAVE_FAILED = 'Speichern fehlgeschlagen. Bitte erneut versuchen.';
 
+type Param = string | string[] | undefined;
+
 type SearchParams = {
   /** Prefills the title, e.g. with the search text. */
-  title?: string;
-  measurementBpm?: string;
+  title?: Param;
+  measurementBpm?: Param;
   /** `triple`, `duple` or `unknown`. */
-  meter?: string;
+  meter?: Param;
 };
+
+/** A repeated query param (`?a=1&a=2`) arrives as an array: use the first. */
+function firstParam(value: Param): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+/** True while the software keyboard is shown. */
+function useKeyboardVisible(): boolean {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setVisible(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setVisible(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return visible;
+}
 
 function validate(values: Values): Errors {
   const result = recordingInputSchema.safeParse(values);
@@ -46,14 +70,22 @@ function validate(values: Values): Errors {
 
 export default function NewRecordingScreen() {
   const params = useLocalSearchParams<SearchParams>();
-  const measurement = parseMeasurementParams(params.measurementBpm, params.meter);
+  const measurement = parseMeasurementParams(
+    firstParam(params.measurementBpm),
+    firstParam(params.meter),
+  );
   const upsert = useUpsertRecording();
   // Expo apps are edge-to-edge, so the window does not resize for the
   // keyboard on Android either: pad on both platforms, below the header.
   const headerHeight = useHeaderHeight();
+  // The keyboard covers the home indicator / gesture bar, so only pad for
+  // them while it is hidden.
+  const insets = useSafeAreaInsets();
+  const keyboardVisible = useKeyboardVisible();
+  const footerPaddingBottom = keyboardVisible ? spacing.md : Math.max(insets.bottom, spacing.md);
 
   const [values, setValues] = useState<Values>({
-    title: params.title ?? '',
+    title: firstParam(params.title) ?? '',
     artist: '',
     versionLabel: '',
     isrc: '',
@@ -91,7 +123,10 @@ export default function NewRecordingScreen() {
     }
     upsert.mutate(values, {
       onSuccess: (id) => router.replace({ pathname: '/recording/[id]', params: { id } }),
-      onError: () => AccessibilityInfo.announceForAccessibility(SAVE_FAILED),
+      // Android reads the error banner's live region; iOS has none.
+      onError: () => {
+        if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(SAVE_FAILED);
+      },
     });
   }
 
@@ -152,7 +187,7 @@ export default function NewRecordingScreen() {
           onSubmitEditing={submit}
         />
       </ScrollView>
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: footerPaddingBottom }]}>
         {upsert.isError && <Banner tone="error" message={SAVE_FAILED} />}
         <Button
           label={upsert.isPending ? 'Wird gespeichert …' : 'Speichern'}

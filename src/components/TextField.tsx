@@ -39,7 +39,8 @@ export function TextField({
       <TextInput
         ref={ref}
         accessibilityLabel={label}
-        accessibilityHint={error}
+        // RN has no "required" accessibility state, so say it in the hint.
+        accessibilityHint={error ?? (required ? 'Pflichtfeld' : undefined)}
         placeholderTextColor={colors.textMuted}
         style={[styles.input, error ? styles.inputError : null]}
         {...inputProps}

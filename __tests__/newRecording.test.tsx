@@ -1,6 +1,6 @@
 import { PostgrestError } from '@supabase/supabase-js';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Text } from 'react-native';
+import { AccessibilityInfo, Text, TextInput } from 'react-native';
 import type { ReactNode } from 'react';
 import { Stack } from 'expo-router';
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
@@ -53,8 +53,22 @@ async function save() {
   await fireEvent.press(screen.getByRole('button', { name: 'Speichern' }));
 }
 
+// The jest-expo TextInput mock shares one `focus` mock across instances; its
+// call contexts are the focused inputs.
+const focusMock = (TextInput as unknown as { prototype: { focus: jest.Mock } }).prototype.focus;
+
+function focusedLabels(): string[] {
+  return focusMock.mock.contexts.map(
+    (input: { props: { accessibilityLabel: string } }) => input.props.accessibilityLabel,
+  );
+}
+
+const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+
 beforeEach(() => {
   rpc.mockReset();
+  focusMock.mockClear();
+  announce.mockClear();
 });
 
 describe('NewRecordingScreen', () => {
@@ -67,6 +81,26 @@ describe('NewRecordingScreen', () => {
     expect(screen.getByText('Bitte gib einen Interpreten ein.')).toBeOnTheScreen();
     expect(field('Titel')).toHaveProp('accessibilityHint', 'Bitte gib einen Titel ein.');
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('focuses the first invalid field and announces the errors', async () => {
+    await renderNewRecording();
+    await fireEvent.changeText(field('Titel'), 'Demo: Xylofon');
+
+    await save();
+
+    expect(focusedLabels()).toEqual(['Interpret']);
+    expect(announce).toHaveBeenCalledWith('Bitte gib einen Interpreten ein.');
+  });
+
+  it('focuses the ISRC when it is the only invalid field', async () => {
+    await renderNewRecording();
+    await fillRequired();
+    await fireEvent.changeText(field('ISRC'), 'DE-123');
+
+    await save();
+
+    expect(focusedLabels()).toEqual(['ISRC']);
   });
 
   it('rejects a malformed ISRC', async () => {
@@ -135,6 +169,15 @@ describe('NewRecordingScreen', () => {
     await renderNewRecording('/recording/new?title=Xylofon');
 
     expect(field('Titel')).toHaveDisplayValue('Xylofon');
+  });
+
+  it('uses the first value of a repeated param', async () => {
+    await renderNewRecording(
+      '/recording/new?title=Xylofon&title=Zither&measurementBpm=126&measurementBpm=90',
+    );
+
+    expect(field('Titel')).toHaveDisplayValue('Xylofon');
+    expect(screen.getByText('Messung: 126 BPM · Takt unbekannt')).toBeOnTheScreen();
   });
 
   it.each([

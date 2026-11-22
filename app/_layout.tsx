@@ -1,5 +1,5 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { SplashScreen, Stack } from 'expo-router';
 import { useEffect } from 'react';
 
 import { queryKeys } from '@/api/keys';
@@ -9,6 +9,11 @@ import { ensureSession } from '@/lib/auth';
 import { queryClient } from '@/lib/queryClient';
 import { SCREEN_TITLES } from '@/lib/screenTitles';
 import { supabase } from '@/lib/supabase';
+
+// Keep the native splash screen up until the session is ready (Expo's
+// recommended pattern for async startup work). Called at module scope so it
+// runs before the first render.
+SplashScreen.preventAutoHideAsync();
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -53,6 +58,11 @@ function SessionGate({ children }: { children: React.ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (!session.isPending) SplashScreen.hide();
+  }, [session.isPending]);
+
+  // Covered by the splash screen on start; visible on a retry or a new session.
   if (session.isPending || (session.isError && session.isFetching)) return <LoadingState />;
   if (session.isError) {
     return (

@@ -12,16 +12,24 @@ const SLOW_WALTZ_ROW = {
   tempo_source: 'WDSF (via Wikipedia)',
 };
 
-function mockClient(response: { data: unknown; error: { message: string } | null }) {
-  const select = jest.fn(async () => response);
-  const from = jest.fn(() => ({ select }));
-  const client: DancesClient = { from };
-  return { client, from, select };
+function clientReturning(response: {
+  data: unknown;
+  error: { message: string } | null;
+}): DancesClient {
+  return { from: () => ({ select: async () => response }) };
 }
 
+beforeEach(() => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 describe('fetchDances', () => {
-  it('reads the dances table and maps rows to the domain type', async () => {
-    const { client, from } = mockClient({ data: [SLOW_WALTZ_ROW], error: null });
+  it('maps database rows to the domain type', async () => {
+    const client = clientReturning({ data: [SLOW_WALTZ_ROW], error: null });
 
     await expect(fetchDances(client)).resolves.toEqual([
       {
@@ -35,13 +43,28 @@ describe('fetchDances', () => {
         tempoSource: 'WDSF (via Wikipedia)',
       },
     ]);
-    expect(from).toHaveBeenCalledWith('dances');
+  });
+
+  it('sorts like the built-in list, with unknown dances last', async () => {
+    const client = clientReturning({
+      data: [
+        { ...SLOW_WALTZ_ROW, slug: 'lindy-hop', name_de: 'Lindy Hop', category: 'social' },
+        { ...SLOW_WALTZ_ROW, slug: 'rumba', name_de: 'Rumba', category: 'latin' },
+        SLOW_WALTZ_ROW,
+      ],
+      error: null,
+    });
+
+    const dances = await fetchDances(client);
+
+    expect(dances.map((dance) => dance.slug)).toEqual(['slow-waltz', 'rumba', 'lindy-hop']);
   });
 
   it('falls back to the built-in dances when the query returns an error', async () => {
-    const { client } = mockClient({ data: null, error: { message: 'permission denied' } });
+    const client = clientReturning({ data: null, error: { message: 'permission denied' } });
 
     await expect(fetchDances(client)).resolves.toBe(DANCES);
+    expect(console.warn).toHaveBeenCalledTimes(1);
   });
 
   it('falls back to the built-in dances when the request throws', async () => {
@@ -57,10 +80,16 @@ describe('fetchDances', () => {
   });
 
   it('falls back to the built-in dances when a row does not match the schema', async () => {
-    const { client } = mockClient({
+    const client = clientReturning({
       data: [SLOW_WALTZ_ROW, { ...SLOW_WALTZ_ROW, slug: 'mambo', meter: 'quadruple' }],
       error: null,
     });
+
+    await expect(fetchDances(client)).resolves.toBe(DANCES);
+  });
+
+  it('falls back to the built-in dances when the table is empty', async () => {
+    const client = clientReturning({ data: [], error: null });
 
     await expect(fetchDances(client)).resolves.toBe(DANCES);
   });

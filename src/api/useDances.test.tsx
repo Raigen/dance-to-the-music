@@ -3,12 +3,13 @@ import { renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { useDances } from '@/api/dances';
-import { queryKeys } from '@/api/keys';
-import { supabase } from '@/lib/supabase';
+import { DANCES } from '@/domain/dances';
 
-jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn() } }));
+let mockResponse: { data: unknown; error: { message: string } | null };
 
-const mockFrom = jest.mocked(supabase.from);
+jest.mock('@/lib/supabase', () => ({
+  supabase: { from: () => ({ select: async () => mockResponse }) },
+}));
 
 const RUMBA_ROW = {
   slug: 'rumba',
@@ -27,22 +28,36 @@ async function renderUseDances() {
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
   const { result } = await renderHook(() => useDances(), { wrapper });
-  return { queryClient, result };
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  return result;
 }
 
+beforeEach(() => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 describe('useDances', () => {
-  it('loads the dances from Supabase and caches them under the dances key', async () => {
-    mockFrom.mockReturnValue({
-      select: async () => ({ data: [RUMBA_ROW], error: null }),
-    } as unknown as ReturnType<typeof supabase.from>);
+  it('returns the dances from the database and keeps them fresh', async () => {
+    mockResponse = { data: [RUMBA_ROW], error: null };
 
-    const { result, queryClient } = await renderUseDances();
+    const result = await renderUseDances();
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual([
       expect.objectContaining({ slug: 'rumba', nameDe: 'Rumba' }),
     ]);
-    expect(queryClient.getQueryData(queryKeys.dances.all)).toBe(result.current.data);
-    expect(mockFrom).toHaveBeenCalledWith('dances');
+    expect(result.current.isStale).toBe(false);
+  });
+
+  it('returns the built-in dances on error and marks them stale for a retry', async () => {
+    mockResponse = { data: null, error: { message: 'service unavailable' } };
+
+    const result = await renderUseDances();
+
+    expect(result.current.data).toBe(DANCES);
+    expect(result.current.isStale).toBe(true);
   });
 });

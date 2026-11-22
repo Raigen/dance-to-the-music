@@ -36,32 +36,52 @@ export interface DancesClient {
   };
 }
 
+const DANCE_ORDER = new Map(DANCES.map((dance, index) => [dance.slug, index]));
+
+/** Sorts like the built-in `DANCES` list; dances it does not know come last. */
+function inBuiltInOrder(dances: Dance[]): Dance[] {
+  const rank = (dance: Dance) => DANCE_ORDER.get(dance.slug) ?? DANCE_ORDER.size;
+  return dances.sort((a, b) => rank(a) - rank(b));
+}
+
+function fallBack(reason: unknown): readonly Dance[] {
+  console.warn('Loading dances failed, using the built-in list.', reason);
+  return DANCES;
+}
+
 /**
- * Reads all dances from the database, mapped to the domain type.
+ * Reads all dances from the database, mapped to the domain type and sorted
+ * like the built-in `DANCES` list.
  *
  * The dance list is reference data the app cannot work without, so any
- * failure (query error, network error, unexpected row shape) falls back to
- * the built-in `DANCES` constant instead of throwing.
+ * failure (query error, network error, unexpected row shape, empty table)
+ * falls back to the built-in `DANCES` constant instead of throwing.
  */
 export async function fetchDances(client: DancesClient): Promise<readonly Dance[]> {
   try {
     const { data, error } = await client.from('dances').select(COLUMNS);
-    if (error) return DANCES;
+    if (error) return fallBack(error);
     const parsed = z.array(danceRowSchema).safeParse(data);
-    return parsed.success ? parsed.data : DANCES;
-  } catch {
-    return DANCES;
+    if (!parsed.success) return fallBack(parsed.error);
+    if (parsed.data.length === 0) return fallBack('The dances table is empty.');
+    return inBuiltInOrder(parsed.data);
+  } catch (error) {
+    return fallBack(error);
   }
 }
 
 /** The dance list changes only with a migration, so it stays fresh for a day. */
 const DANCES_STALE_TIME_MS = 24 * 60 * 60 * 1000;
 
-/** All dances, from the database or the built-in fallback. */
+/**
+ * All dances, from the database or the built-in fallback. The fallback is
+ * never fresh, so the hook tries the database again on the next mount or
+ * when the app returns to the foreground.
+ */
 export function useDances() {
   return useQuery({
     queryKey: queryKeys.dances.all,
     queryFn: () => fetchDances(supabase),
-    staleTime: DANCES_STALE_TIME_MS,
+    staleTime: (query) => (query.state.data === DANCES ? 0 : DANCES_STALE_TIME_MS),
   });
 }

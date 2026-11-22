@@ -14,7 +14,6 @@
 <circle cx="38" cy="118" r="7" fill="none" stroke="#5F5B66" stroke-width="2"/>
 <line x1="43" y1="123" x2="48" y2="128" stroke="#5F5B66" stroke-width="2"/>
 <text x="58" y="126" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="start">Titel oder Interpret</text>
-<circle cx="336" cy="96" r="10" fill="#C2410C"/><text x="336" y="100.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
 <text x="180.0" y="332.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" fill="#1C1B1F" font-weight="600" text-anchor="middle">Lied suchen</text>
 <text x="180.0" y="362.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="middle">Gib mindestens 2 Zeichen ein,</text>
 <text x="180.0" y="384.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="middle">um die Datenbank zu durchsuchen.</text>
@@ -28,7 +27,9 @@
 <text x="225.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Tänze</text>
 <circle cx="315.0" cy="702" r="7" fill="none" stroke="#5F5B66" stroke-width="2"/>
 <text x="315.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Info</text>
-</g></g>
+</g>
+<line x1="366" y1="96" x2="372" y2="96" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="96" r="10" fill="#C2410C"/><text x="382" y="100.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+</g>
 <text x="220.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Start</text>
 <g transform="translate(456,64)">
 <rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
@@ -41,8 +42,7 @@
 <text x="16" y="60" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" fill="#1C1B1F" font-weight="600" text-anchor="start">Suchen</text>
 <rect x="16" y="92" width="328" height="40" rx="8" fill="#F4F2F7"/>
 <rect x="16" y="92" width="4" height="40" rx="2" fill="#5B3FA8"/>
-<text x="30" y="117" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="500" text-anchor="start">Messung wird zugeordnet: 126 BPM · 4/4</text>
-<circle cx="336" cy="112" r="10" fill="#C2410C"/><text x="336" y="116.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="30" y="117" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="500" text-anchor="start">Messung: 126 BPM · gerader Takt</text>
 <rect x="16" y="144" width="328" height="48" rx="8" fill="#F4F2F7"/>
 <circle cx="38" cy="166" r="7" fill="none" stroke="#5F5B66" stroke-width="2"/>
 <line x1="43" y1="171" x2="48" y2="176" stroke="#5F5B66" stroke-width="2"/>
@@ -62,7 +62,6 @@
 <text x="16" y="404" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5F5B66" font-weight="400" text-anchor="start">Banda Demo · Live</text>
 <text x="340" y="394" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" fill="#5F5B66" font-weight="400" text-anchor="end">›</text>
 <line x1="16" y1="420" x2="360" y2="420" stroke="#E3DEEE" stroke-width="1"/>
-<circle cx="308" cy="254" r="10" fill="#C2410C"/><text x="308" y="258.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
 <rect x="0" y="684" width="360" height="56" rx="0" fill="#FFFFFF"/>
 <line x1="0" y1="684" x2="360" y2="684" stroke="#E3DEEE" stroke-width="1"/>
 <circle cx="45.0" cy="702" r="7" fill="none" stroke="#5F5B66" stroke-width="2"/>
@@ -73,7 +72,10 @@
 <text x="225.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Tänze</text>
 <circle cx="315.0" cy="702" r="7" fill="none" stroke="#5F5B66" stroke-width="2"/>
 <text x="315.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Info</text>
-</g></g>
+</g>
+<line x1="366" y1="112" x2="372" y2="112" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="112" r="10" fill="#C2410C"/><text x="382" y="116.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<line x1="366" y1="254" x2="372" y2="254" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="254" r="10" fill="#C2410C"/><text x="382" y="258.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+</g>
 <text x="636.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Treffer (mit Messung)</text>
 <g transform="translate(872,64)">
 <rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
@@ -95,7 +97,6 @@
 <text x="180.0" y="384.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="middle">in der Datenbank.</text>
 <rect x="80.0" y="414.0" width="200" height="48" rx="8" fill="#5B3FA8"/>
 <text x="180.0" y="443.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Lied anlegen</text>
-<circle cx="296.0" cy="418.0" r="10" fill="#C2410C"/><text x="296.0" y="422.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
 <rect x="0" y="684" width="360" height="56" rx="0" fill="#FFFFFF"/>
 <line x1="0" y1="684" x2="360" y2="684" stroke="#E3DEEE" stroke-width="1"/>
 <circle cx="45.0" cy="702" r="7" fill="none" stroke="#5F5B66" stroke-width="2"/>
@@ -106,7 +107,9 @@
 <text x="225.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Tänze</text>
 <circle cx="315.0" cy="702" r="7" fill="none" stroke="#5F5B66" stroke-width="2"/>
 <text x="315.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Info</text>
-</g></g>
+</g>
+<line x1="366" y1="418.0" x2="372" y2="418.0" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="418.0" r="10" fill="#C2410C"/><text x="382" y="422.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+</g>
 <text x="1052.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Keine Treffer</text>
 <g transform="translate(1288,64)">
 <rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
@@ -137,6 +140,7 @@
 <text x="225.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Tänze</text>
 <circle cx="315.0" cy="702" r="7" fill="none" stroke="#5F5B66" stroke-width="2"/>
 <text x="315.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Info</text>
-</g></g>
+</g>
+</g>
 <text x="1468.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Fehler</text>
 </svg>

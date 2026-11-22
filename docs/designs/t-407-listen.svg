@@ -10,10 +10,9 @@
 <text x="344" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10" fill="#1C1B1F" font-weight="400" text-anchor="end">▮▮▮</text>
 <line x1="0" y1="80" x2="360" y2="80" stroke="#E3DEEE" stroke-width="1"/>
 <text x="16" y="60" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" fill="#1C1B1F" font-weight="600" text-anchor="start">Hören</text>
-<circle cx="180.0" cy="330" r="96" fill="#F4F2F7"/>
-<rect x="70.0" y="294" width="220" height="72" rx="36.0" fill="#5B3FA8"/>
+<circle cx="180.0" cy="330" r="120" fill="#F4F2F7"/>
+<rect x="90.0" y="294" width="180" height="72" rx="36.0" fill="#5B3FA8"/>
 <text x="180.0" y="340.08" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="28" fill="#FFFFFF" font-weight="600" text-anchor="middle">Zuhören</text>
-<circle cx="300.0" cy="294" r="10" fill="#C2410C"/><text x="300.0" y="298.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
 <text x="180.0" y="470" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="middle">Halte dein Handy in Richtung</text>
 <text x="180.0" y="492" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="middle">Lautsprecher. Das dauert 15 Sekunden.</text>
 <rect x="0" y="684" width="360" height="56" rx="0" fill="#FFFFFF"/>
@@ -26,7 +25,9 @@
 <text x="225.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Tänze</text>
 <circle cx="315.0" cy="702" r="7" fill="none" stroke="#5F5B66" stroke-width="2"/>
 <text x="315.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Info</text>
-</g></g>
+</g>
+<line x1="366" y1="294" x2="372" y2="294" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="294" r="10" fill="#C2410C"/><text x="382" y="298.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+</g>
 <text x="220.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Bereit (idle)</text>
 <g transform="translate(456,64)">
 <rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
@@ -41,11 +42,9 @@
 <path d="M 180.0 234 A 96 96 0 0 1 236.4 407.7" fill="none" stroke="#5B3FA8" stroke-width="12" stroke-linecap="round"/>
 <text x="180.0" y="336" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="40" fill="#1C1B1F" font-weight="700" text-anchor="middle">9 s</text>
 <text x="180.0" y="364" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5F5B66" font-weight="400" text-anchor="middle">verbleibend</text>
-<circle cx="290.0" cy="240" r="10" fill="#C2410C"/><text x="290.0" y="244.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
 <text x="180.0" y="470" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" fill="#1C1B1F" font-weight="600" text-anchor="middle">Ich höre zu …</text>
 <rect x="100.0" y="500" width="160" height="48" rx="8" fill="none" stroke="#5B3FA8" stroke-width="1.5"/>
 <text x="180.0" y="530" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="600" text-anchor="middle">Abbrechen</text>
-<circle cx="272.0" cy="524" r="10" fill="#C2410C"/><text x="272.0" y="528.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
 <rect x="0" y="684" width="360" height="56" rx="0" fill="#FFFFFF"/>
 <line x1="0" y1="684" x2="360" y2="684" stroke="#E3DEEE" stroke-width="1"/>
 <circle cx="45.0" cy="702" r="7" fill="none" stroke="#5B3FA8" stroke-width="2"/>
@@ -56,7 +55,10 @@
 <text x="225.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Tänze</text>
 <circle cx="315.0" cy="702" r="7" fill="none" stroke="#5F5B66" stroke-width="2"/>
 <text x="315.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Info</text>
-</g></g>
+</g>
+<line x1="366" y1="240" x2="372" y2="240" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="240" r="10" fill="#C2410C"/><text x="382" y="244.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<line x1="366" y1="524" x2="372" y2="524" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="524" r="10" fill="#C2410C"/><text x="382" y="528.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+</g>
 <text x="636.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Hört zu (listening)</text>
 <g transform="translate(872,64)">
 <rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
@@ -67,12 +69,11 @@
 <text x="344" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10" fill="#1C1B1F" font-weight="400" text-anchor="end">▮▮▮</text>
 <line x1="0" y1="80" x2="360" y2="80" stroke="#E3DEEE" stroke-width="1"/>
 <text x="16" y="60" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" fill="#1C1B1F" font-weight="600" text-anchor="start">Hören</text>
-<text x="180.0" y="300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#B3261E" font-weight="400" text-anchor="middle">Das Tempo konnte nicht</text>
-<text x="180.0" y="322" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#B3261E" font-weight="400" text-anchor="middle">bestimmt werden.</text>
-<rect x="80.0" y="352" width="200" height="48" rx="8" fill="#5B3FA8"/>
-<text x="180.0" y="381.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Erneut versuchen</text>
-<text x="180.0" y="430" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5F5B66" font-weight="400" text-anchor="middle">Versuche es näher am Lautsprecher.</text>
-<circle cx="304.0" cy="300" r="10" fill="#C2410C"/><text x="304.0" y="304.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="180.0" y="290" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#B3261E" font-weight="400" text-anchor="middle">Das Tempo konnte nicht bestimmt</text>
+<text x="180.0" y="312" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#B3261E" font-weight="400" text-anchor="middle">werden. Versuche es näher</text>
+<text x="180.0" y="334" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#B3261E" font-weight="400" text-anchor="middle">am Lautsprecher.</text>
+<rect x="80.0" y="364" width="200" height="48" rx="8" fill="#5B3FA8"/>
+<text x="180.0" y="393.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Erneut versuchen</text>
 <rect x="0" y="684" width="360" height="56" rx="0" fill="#FFFFFF"/>
 <line x1="0" y1="684" x2="360" y2="684" stroke="#E3DEEE" stroke-width="1"/>
 <circle cx="45.0" cy="702" r="7" fill="none" stroke="#5B3FA8" stroke-width="2"/>
@@ -83,6 +84,8 @@
 <text x="225.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Tänze</text>
 <circle cx="315.0" cy="702" r="7" fill="none" stroke="#5F5B66" stroke-width="2"/>
 <text x="315.0" y="728" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#5F5B66" font-weight="400" text-anchor="middle">Info</text>
-</g></g>
+</g>
+<line x1="366" y1="300" x2="372" y2="300" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="300" r="10" fill="#C2410C"/><text x="382" y="304.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+</g>
 <text x="1052.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Fehler (error)</text>
 </svg>

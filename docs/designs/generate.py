@@ -42,21 +42,37 @@ def line(x1, y1, x2, y2, color=C['divider'], w=1):
     return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="{w}"/>'
 
 
-def note(x, y, n):
-    """Numbered annotation marker that the README explains."""
-    return (f'<circle cx="{x}" cy="{y}" r="10" fill="{C["annot"]}"/>'
-            + t(x, y + 4.5, str(n), 12, '#FFFFFF', '700', 'middle'))
+class Note:
+    """Numbered annotation marker that the README explains.
+
+    Drawn in the margin to the right of the phone at height y, so it never covers content.
+    """
+
+    def __init__(self, y, n):
+        self.y, self.n = y, n
+
+    def svg(self):
+        x = W + 22
+        return (f'<line x1="{W + 6}" y1="{self.y}" x2="{x - 10}" y2="{self.y}" stroke="{C["annot"]}" stroke-width="1.5"/>'
+                f'<circle cx="{x}" cy="{self.y}" r="10" fill="{C["annot"]}"/>'
+                + t(x, self.y + 4.5, str(self.n), 12, '#FFFFFF', '700', 'middle'))
+
+
+def note(_x, y, n):
+    return Note(y, n)
 
 
 class Phone:
     def __init__(self, caption, title=None, tab=None, back=None, modal=False):
         self.caption, self.title, self.tab, self.back, self.modal = caption, title, tab, back, modal
         self.items = []
+        self.notes = []
         self.content_top = STATUS + (HEADER if title else 0)
         self.content_bottom = H - (TABBAR if tab else 0)
 
     def add(self, *els):
-        self.items.extend(els)
+        for e in els:
+            (self.notes if isinstance(e, Note) else self.items).append(e)
 
     def render(self, ox):
         o = [f'<g transform="translate({ox},{TOP})">',
@@ -87,7 +103,9 @@ class Phone:
                 col = C['primary'] if key == self.tab else C['textMuted']
                 o.append(f'<circle cx="{cx}" cy="{y + 18}" r="7" fill="none" stroke="{col}" stroke-width="2"/>')
                 o.append(t(cx, y + 44, label, 12, col, '600' if key == self.tab else '400', 'middle'))
-        o.append('</g></g>')
+        o.append('</g>')
+        o.extend(n.svg() for n in self.notes)
+        o.append('</g>')
         o.append(t(ox + W / 2, TOP - 26, self.caption, 15, C['text'], '600', 'middle'))
         return '\n'.join(o)
 
@@ -234,7 +252,7 @@ def search():
     b = Phone('Treffer (mit Messung)', 'Suchen', 'search')
     y = b.content_top + 12
     b.add(rect(16, y, W - 32, 40, C['surface'], 8), rect(16, y, 4, 40, C['primary'], 2),
-          t(30, y + 25, 'Messung wird zugeordnet: 126 BPM · 4/4', FS['sm'], C['text'], '500'), note(W - 24, y + 20, 2))
+          t(30, y + 25, 'Messung: 126 BPM · gerader Takt', FS['sm'], C['text'], '500'), note(W - 24, y + 20, 2))
     y = search_field(b, 'Demo: Sommer', y=y + 52) + 8
     b.add(t(16, y + 18, '3 Treffer', FS['sm'], C['textMuted']))
     y += 28
@@ -277,7 +295,7 @@ def create():
     a = Phone('Ausgefüllt (mit Messung)', 'Lied anlegen', back='Suchen')
     y = a.content_top + 16
     a.add(rect(16, y, W - 32, 40, C['surface'], 8), rect(16, y, 4, 40, C['primary'], 2),
-          t(30, y + 25, 'Messung wird angehängt: 126 BPM · 4/4', FS['sm'], C['text'], '500'), note(W - 24, y + 20, 1))
+          t(30, y + 25, 'Messung: 126 BPM · gerader Takt', FS['sm'], C['text'], '500'), note(W - 24, y + 20, 1))
     y += 56
     y = field(a, y, 'Titel', 'Demo: Xylofon', True)
     y = field(a, y, 'Interpret', 'Die Beispiele', True)
@@ -330,7 +348,7 @@ def recommendation_card(p, y, source, rows, badge=None):
 
 
 def tempo_line(p, y, text):
-    p.add(t(16, y + 20, 'TEMPO', 13, C['textMuted'], '700'), t(16, y + 44, text, FS['md'], C['text']))
+    p.add(t(16, y + 20, 'TEMPO (MEDIAN)', 13, C['textMuted'], '700'), t(16, y + 44, text, FS['md'], C['text']))
     return y + 60
 
 
@@ -339,7 +357,7 @@ def result():
     y = recording_header(a)
     y = recommendation_card(a, y, '✓ Von 6 Tänzern bestätigt', [('Langsamer Walzer', 83, True), ('Wiener Walzer', 11, False), ('Slowfox', 6, False)])
     a.add(note(W - 24, a.content_top + 92, 1), note(W - 24, a.content_top + 128, 2))
-    y = tempo_line(a, y, 'Median 87 BPM · 3/4-Takt · 7 Messungen')
+    y = tempo_line(a, y, '87 BPM · 3/4-Takt · 7 Messungen')
     a.add(note(W - 24, y - 30, 3))
     a.add(rect(16, y, W - 32, 96, 'none', 8, C['textMuted'], 1, '6 4'),
           t(W / 2, y + 44, 'Feedback „Passt das?“', FS['md'], C['textMuted'], '600', 'middle'),
@@ -349,7 +367,7 @@ def result():
     b = Phone('Geschätzt (Szenario E)', 'Lied', back='Suchen')
     y = recording_header(b)
     y = recommendation_card(b, y, 'Geschätzt aus Tempo', [('Cha-Cha-Cha', 72, False), ('Tango', 18, False), ('Rumba', 10, False)])
-    y = tempo_line(b, y, 'Median 124 BPM · 4/4-Takt · 2 Messungen')
+    y = tempo_line(b, y, '124 BPM · gerader Takt · 2 Messungen')
     b.add(rect(16, y, W - 32, 96, 'none', 8, C['textMuted'], 1, '6 4'),
           t(W / 2, y + 52, 'Feedback (T-409)', FS['md'], C['textMuted'], '600', 'middle'))
 
@@ -368,8 +386,8 @@ def result():
 def listen():
     a = Phone('Bereit (idle)', 'Hören', 'listen')
     cy = 330
-    a.add(f'<circle cx="{W / 2}" cy="{cy}" r="96" fill="{C["surface"]}"/>')
-    a.add(*primary_button(W / 2 - 110, cy - 36, 220, 'Zuhören', large=True))
+    a.add(f'<circle cx="{W / 2}" cy="{cy}" r="120" fill="{C["surface"]}"/>')
+    a.add(*primary_button(W / 2 - 90, cy - 36, 180, 'Zuhören', large=True))
     a.add(note(W / 2 + 120, cy - 36, 1))
     a.add(t(W / 2, cy + 140, 'Halte dein Handy in Richtung', FS['md'], C['textMuted'], '400', 'middle'),
           t(W / 2, cy + 162, 'Lautsprecher. Das dauert 15 Sekunden.', FS['md'], C['textMuted'], '400', 'middle'))
@@ -389,8 +407,7 @@ def listen():
     b.add(note(W / 2 + 92, cy + 194, 3))
 
     c = Phone('Fehler (error)', 'Hören', 'listen')
-    error_state(c, ['Das Tempo konnte nicht', 'bestimmt werden.'], top=300)
-    c.add(t(W / 2, 430, 'Versuche es näher am Lautsprecher.', FS['sm'], C['textMuted'], '400', 'middle'))
+    error_state(c, ['Das Tempo konnte nicht bestimmt', 'werden. Versuche es näher', 'am Lautsprecher.'], top=290)
     c.add(note(W / 2 + 124, 300, 4))
     write('t-407-listen', 'T-407 Listen screen wireframes', [a, b, c])
 
@@ -409,7 +426,7 @@ def measured():
     a.add(note(W - 40, a.content_top + 60, 1))
     a.add(t(16, y + 18, 'PASSENDE TÄNZE', 13, C['textMuted'], '700'))
     y += 32
-    for name, pct in [('Langsamer Walzer', 91), ('Slowfox', 34), ('Rumba', 12)]:
+    for name, pct in [('Langsamer Walzer', 100), ('Wiener Walzer', 60)]:
         a.add(*candidate_row(16, y, W - 32, name, pct))
         y += 52
     a.add(*primary_button(16, H - 16 - 48, W - 32, 'Lied zuordnen'), *text_button(16, H - 16 - 48 - 12 - 48, W - 32, 'Tempo per Tippen korrigieren'))
@@ -424,12 +441,12 @@ def measured():
     y += 76
     b.add(t(16, y + 18, 'PASSENDE TÄNZE', 13, C['textMuted'], '700'))
     y += 32
-    for name, pct in [('Wiener Walzer', 88), ('Langsamer Walzer', 61), ('Quickstep', 15)]:
+    for name, pct in [('Wiener Walzer', 100), ('Langsamer Walzer', 60)]:
         b.add(*candidate_row(16, y, W - 32, name, pct))
         y += 52
     b.add(*primary_button(16, H - 16 - 48, W - 32, 'Lied zuordnen'), *text_button(16, H - 16 - 48 - 12 - 48, W - 32, 'Tempo per Tippen korrigieren'))
 
-    c = Phone('Kein Tanz passt', 'Messergebnis', back='Hören')
+    c = Phone('Kein Tanz passt (Absicherung)', 'Messergebnis', back='Hören')
     y = top(c, '232', 'Takt unbekannt · Sicherheit 40 %')
     empty_state(c, 'Kein passender Tanz', ['Korrigiere das Tempo per Tippen', 'oder miss noch einmal.'], cy=y + 70)
     c.add(*primary_button(16, H - 16 - 48, W - 32, 'Lied zuordnen'), *text_button(16, H - 16 - 48 - 12 - 48, W - 32, 'Tempo per Tippen korrigieren'))

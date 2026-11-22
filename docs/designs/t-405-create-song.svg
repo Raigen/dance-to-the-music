@@ -14,8 +14,7 @@
 <text x="180.0" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="17" fill="#1C1B1F" font-weight="600" text-anchor="middle">Lied anlegen</text>
 <rect x="16" y="96" width="328" height="40" rx="8" fill="#F4F2F7"/>
 <rect x="16" y="96" width="4" height="40" rx="2" fill="#5B3FA8"/>
-<text x="30" y="121" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="500" text-anchor="start">Messung wird angehängt: 126 BPM · 4/4</text>
-<circle cx="336" cy="116" r="10" fill="#C2410C"/><text x="336" y="120.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="30" y="121" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="500" text-anchor="start">Messung: 126 BPM · gerader Takt</text>
 <text x="16" y="166" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="600" text-anchor="start">Titel *</text>
 <rect x="16" y="174" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
 <text x="28" y="204" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Demo: Xylofon</text>
@@ -29,11 +28,13 @@
 <rect x="16" y="432" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#5F5B66" stroke-width="1"/>
 <text x="28" y="462" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">DEDEM2600042</text>
 <text x="16" y="498" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5F5B66" font-weight="400" text-anchor="start">12 Zeichen, z. B. DEDEM2600001</text>
-<circle cx="336" cy="458" r="10" fill="#C2410C"/><text x="336" y="462.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
 <rect x="16" y="676" width="328" height="48" rx="8" fill="#5B3FA8"/>
 <text x="180.0" y="705.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Speichern</text>
-<circle cx="336" cy="700" r="10" fill="#C2410C"/><text x="336" y="704.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
-</g></g>
+</g>
+<line x1="366" y1="116" x2="372" y2="116" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="116" r="10" fill="#C2410C"/><text x="382" y="120.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<line x1="366" y1="458" x2="372" y2="458" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="458" r="10" fill="#C2410C"/><text x="382" y="462.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<line x1="366" y1="700" x2="372" y2="700" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="700" r="10" fill="#C2410C"/><text x="382" y="704.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+</g>
 <text x="220.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Ausgefüllt (mit Messung)</text>
 <g transform="translate(456,64)">
 <rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
@@ -60,10 +61,11 @@
 <rect x="16" y="398" width="328" height="48" rx="8" fill="#FFFFFF" stroke="#B3261E" stroke-width="2"/>
 <text x="28" y="428" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">DE-123</text>
 <text x="16" y="464" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#B3261E" font-weight="400" text-anchor="start">Die ISRC muss genau 12 Zeichen haben.</text>
-<circle cx="336" cy="140" r="10" fill="#C2410C"/><text x="336" y="144.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
 <rect x="16" y="676" width="328" height="48" rx="8" fill="#5B3FA8"/>
 <text x="180.0" y="705.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Speichern</text>
-</g></g>
+</g>
+<line x1="366" y1="140" x2="372" y2="140" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="140" r="10" fill="#C2410C"/><text x="382" y="144.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+</g>
 <text x="636.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Validierungsfehler</text>
 <g transform="translate(872,64)">
 <rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
@@ -91,9 +93,10 @@
 <rect x="16" y="440" width="328" height="44" rx="8" fill="#F4F2F7"/>
 <rect x="16" y="440" width="4" height="44" rx="2" fill="#B3261E"/>
 <text x="30" y="467" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#B3261E" font-weight="500" text-anchor="start">Speichern fehlgeschlagen. Bitte erneut versuchen.</text>
-<circle cx="336" cy="436" r="10" fill="#C2410C"/><text x="336" y="440.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
 <rect x="16" y="676" width="328" height="48" rx="8" fill="#5B3FA8"/>
 <text x="180.0" y="705.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Speichern</text>
-</g></g>
+</g>
+<line x1="366" y1="436" x2="372" y2="436" stroke="#C2410C" stroke-width="1.5"/><circle cx="382" cy="436" r="10" fill="#C2410C"/><text x="382" y="440.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+</g>
 <text x="1052.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Speicherfehler</text>
 </svg>

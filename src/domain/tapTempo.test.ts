@@ -45,6 +45,10 @@ describe('bpmFromTaps', () => {
     expect(bpmFromTaps(taps([500, 500, 500, 2_500, 500, 500]))).toBeNull();
   });
 
+  it('returns null when outliers leave fewer than three intervals', () => {
+    expect(bpmFromTaps(taps([400, 800, 1_200]))).toBeNull();
+  });
+
   it('returns null when no interval is close to the median', () => {
     expect(bpmFromTaps(taps([400, 400, 1_200, 1_200]))).toBeNull();
   });

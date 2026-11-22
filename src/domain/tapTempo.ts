@@ -23,9 +23,9 @@ function lastSeries(timestampsMs: number[]): number[] {
 
 /**
  * Tempo in BPM from tap timestamps (ascending, in ms), or null with fewer than
- * four taps in the last series or no consistent interval. A gap over two
- * seconds restarts the series; intervals more than 25 % off the median are
- * discarded before the BPM is taken from the median of the rest.
+ * four taps in the last series. A gap over two seconds restarts the series;
+ * intervals more than 25 % off the median are discarded, and at least three
+ * must remain (else null) before the BPM is taken from their median.
  */
 export function bpmFromTaps(timestampsMs: number[]): number | null {
   const series = lastSeries(timestampsMs);
@@ -35,6 +35,6 @@ export function bpmFromTaps(timestampsMs: number[]): number | null {
   const kept = intervals.filter(
     (interval) => Math.abs(interval - typical) <= typical * MAX_OUTLIER_DEVIATION,
   );
-  if (kept.length === 0 || typical <= 0) return null;
+  if (typical <= 0 || kept.length < MIN_TAPS - 1) return null;
   return MS_PER_MINUTE / median(kept);
 }

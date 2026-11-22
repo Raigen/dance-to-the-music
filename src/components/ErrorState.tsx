@@ -6,10 +6,17 @@ import { colors, fontSizes, spacing } from './theme';
 
 type ErrorStateProps = {
   message?: string;
+  /** Called by the action button; without it no button is shown. */
   onRetry?: () => void;
+  /** Label of the action button, e.g. "Zurück zum Hören". */
+  actionLabel?: string;
 };
 
-export function ErrorState({ message = 'Etwas ist schiefgelaufen.', onRetry }: ErrorStateProps) {
+export function ErrorState({
+  message = 'Etwas ist schiefgelaufen.',
+  onRetry,
+  actionLabel = 'Erneut versuchen',
+}: ErrorStateProps) {
   // iOS has no live regions, so announce the error explicitly.
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(message);
@@ -20,7 +27,7 @@ export function ErrorState({ message = 'Etwas ist schiefgelaufen.', onRetry }: E
       <Text style={styles.message} accessibilityRole="alert" accessibilityLiveRegion="assertive">
         {message}
       </Text>
-      {onRetry && <PrimaryButton label="Erneut versuchen" onPress={onRetry} />}
+      {onRetry && <PrimaryButton label={actionLabel} onPress={onRetry} />}
     </View>
   );
 }

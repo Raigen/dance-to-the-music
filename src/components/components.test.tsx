@@ -7,6 +7,7 @@ import { ErrorState } from './ErrorState';
 import { LoadingState } from './LoadingState';
 import { PrimaryButton } from './PrimaryButton';
 import { Screen } from './Screen';
+import { colors } from './theme';
 
 describe('Screen', () => {
   it.each([false, true])('renders its children (scroll: %s)', async (scroll) => {
@@ -32,6 +33,33 @@ describe('PrimaryButton', () => {
     await render(<PrimaryButton label="Zuhören" onPress={onPress} disabled />);
     const button = screen.getByRole('button', { name: 'Zuhören' });
     expect(button).toBeDisabled();
+    await fireEvent.press(button);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('renders the secondary variant as an outlined accessible button that calls onPress', async () => {
+    const onPress = jest.fn();
+    await render(<PrimaryButton label="Abbrechen" onPress={onPress} variant="secondary" />);
+    const button = screen.getByRole('button', { name: 'Abbrechen' });
+    expect(button).toHaveStyle({
+      backgroundColor: 'transparent',
+      borderColor: colors.primary,
+      borderWidth: 1.5,
+    });
+    expect(screen.getByText('Abbrechen')).toHaveStyle({ color: colors.primary });
+    await fireEvent.press(button);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not call onPress when the secondary variant is disabled', async () => {
+    const onPress = jest.fn();
+    await render(
+      <PrimaryButton label="Abbrechen" onPress={onPress} variant="secondary" disabled />,
+    );
+    const button = screen.getByRole('button', { name: 'Abbrechen' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveStyle({ borderColor: colors.primaryDisabled });
+    expect(screen.getByText('Abbrechen')).toHaveStyle({ color: colors.primaryDisabled });
     await fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
   });
@@ -72,6 +100,16 @@ describe('ErrorState', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Keine Verbindung.');
     await fireEvent.press(screen.getByRole('button', { name: 'Erneut versuchen' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a custom action label and calls onRetry', async () => {
+    const onRetry = jest.fn();
+    await render(
+      <ErrorState message="Messung ungültig." actionLabel="Zurück zum Hören" onRetry={onRetry} />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Zurück zum Hören' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Erneut versuchen' })).not.toBeOnTheScreen();
   });
 
   it('announces the message to screen readers', async () => {

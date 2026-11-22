@@ -1,3 +1,4 @@
+import { revalidateLogic, useForm } from '@tanstack/react-form';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -13,7 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { recordingInputSchema, useUpsertRecording } from '@/api/recordings';
+import { recordingInputSchema, useUpsertRecording, type RecordingInput } from '@/api/recordings';
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
@@ -22,9 +23,6 @@ import { formatBpm, meterLabel, parseMeasurementParams } from '@/domain/measurem
 
 /** Form fields in screen order; validation focuses the first invalid one. */
 const FIELDS = ['title', 'artist', 'versionLabel', 'isrc'] as const;
-type Field = (typeof FIELDS)[number];
-type Values = Record<Field, string>;
-type Errors = Partial<Record<Field, string>>;
 
 const SAVE_FAILED = 'Speichern fehlgeschlagen. Bitte erneut versuchen.';
 
@@ -57,15 +55,12 @@ function useKeyboardVisible(): boolean {
   return visible;
 }
 
-function validate(values: Values): Errors {
-  const result = recordingInputSchema.safeParse(values);
-  if (result.success) return {};
-  const errors: Errors = {};
-  for (const issue of result.error.issues) {
-    const field = issue.path[0] as Field;
-    errors[field] ??= issue.message;
-  }
-  return errors;
+/** First message of a field's errors (zod issues via Standard Schema). */
+function firstError(errors: readonly unknown[] | undefined): string | undefined {
+  const [error] = errors ?? [];
+  if (typeof error === 'string') return error;
+  if (error && typeof error === 'object' && 'message' in error) return String(error.message);
+  return undefined;
 }
 
 export default function NewRecordingScreen() {
@@ -84,59 +79,50 @@ export default function NewRecordingScreen() {
   const keyboardVisible = useKeyboardVisible();
   const footerPaddingBottom = keyboardVisible ? spacing.md : Math.max(insets.bottom, spacing.md);
 
-  const [values, setValues] = useState<Values>({
-    title: firstParam(params.title) ?? '',
-    artist: '',
-    versionLabel: '',
-    isrc: '',
-  });
-  const [errors, setErrors] = useState<Errors>({});
   const titleInput = useRef<TextInputInstance>(null);
   const artistInput = useRef<TextInputInstance>(null);
   const versionLabelInput = useRef<TextInputInstance>(null);
   const isrcInput = useRef<TextInputInstance>(null);
 
-  function change(field: Field, text: string) {
-    const next = { ...values, [field]: text };
-    setValues(next);
-    // Once a field shows an error, re-check it on every change.
-    if (errors[field]) setErrors((current) => ({ ...current, [field]: validate(next)[field] }));
-  }
-
-  function submit() {
-    if (upsert.isPending) return;
-    const nextErrors = validate(values);
-    setErrors(nextErrors);
-    const invalid = FIELDS.filter((field) => nextErrors[field]);
-    if (invalid.length > 0) {
+  // Typed as the schema's input so the form validates with it directly;
+  // read once so later param changes don't reset what the user typed.
+  const [defaultValues] = useState<RecordingInput>(() => ({
+    title: firstParam(params.title) ?? '',
+    artist: '',
+    versionLabel: '',
+    isrc: '',
+  }));
+  const form = useForm({
+    defaultValues,
+    // Validate on submit; after the first submit, re-validate on every change.
+    validationLogic: revalidateLogic({ mode: 'submit', modeAfterSubmission: 'change' }),
+    validators: { onDynamic: recordingInputSchema },
+    onSubmit: ({ value }) => {
+      if (upsert.isPending) return;
+      upsert.mutate(value, {
+        onSuccess: (id) => router.replace({ pathname: '/recording/[id]', params: { id } }),
+        // Android reads the error banner's live region; iOS has none.
+        onError: () => {
+          if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(SAVE_FAILED);
+        },
+      });
+    },
+    onSubmitInvalid: ({ formApi }) => {
+      const messages = FIELDS.map((field) => firstError(formApi.getFieldMeta(field)?.errors));
+      const firstInvalid = FIELDS.find((_, index) => messages[index]);
+      if (!firstInvalid) return;
       const inputs = {
         title: titleInput,
         artist: artistInput,
         versionLabel: versionLabelInput,
         isrc: isrcInput,
       };
-      inputs[invalid[0]].current?.focus();
-      AccessibilityInfo.announceForAccessibility(
-        invalid.map((field) => nextErrors[field]).join(' '),
-      );
-      return;
-    }
-    upsert.mutate(values, {
-      onSuccess: (id) => router.replace({ pathname: '/recording/[id]', params: { id } }),
-      // Android reads the error banner's live region; iOS has none.
-      onError: () => {
-        if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(SAVE_FAILED);
-      },
-    });
-  }
+      inputs[firstInvalid].current?.focus();
+      AccessibilityInfo.announceForAccessibility(messages.filter(Boolean).join(' '));
+    },
+  });
 
-  function fieldProps(field: Field) {
-    return {
-      value: values[field],
-      onChangeText: (text: string) => change(field, text),
-      error: errors[field],
-    };
-  }
+  const submit = () => form.handleSubmit();
 
   const nextFieldProps = { returnKeyType: 'next', submitBehavior: 'submit' } as const;
 
@@ -152,40 +138,64 @@ export default function NewRecordingScreen() {
             message={`Messung: ${formatBpm(measurement.bpm)} BPM · ${meterLabel(measurement.meter)}`}
           />
         )}
-        <TextField
-          ref={titleInput}
-          label="Titel"
-          required
-          {...fieldProps('title')}
-          {...nextFieldProps}
-          onSubmitEditing={() => artistInput.current?.focus()}
-        />
-        <TextField
-          ref={artistInput}
-          label="Interpret"
-          required
-          {...fieldProps('artist')}
-          {...nextFieldProps}
-          onSubmitEditing={() => versionLabelInput.current?.focus()}
-        />
-        <TextField
-          ref={versionLabelInput}
-          label="Version"
-          placeholder="z. B. Radio Edit, Live"
-          {...fieldProps('versionLabel')}
-          {...nextFieldProps}
-          onSubmitEditing={() => isrcInput.current?.focus()}
-        />
-        <TextField
-          ref={isrcInput}
-          label="ISRC"
-          helper="12 Zeichen, z. B. DEDEM2600001"
-          autoCapitalize="characters"
-          autoCorrect={false}
-          {...fieldProps('isrc')}
-          returnKeyType="done"
-          onSubmitEditing={submit}
-        />
+        <form.Field name="title">
+          {(field) => (
+            <TextField
+              ref={titleInput}
+              label="Titel"
+              required
+              value={field.state.value ?? ''}
+              onChangeText={field.handleChange}
+              error={firstError(field.state.meta.errors)}
+              {...nextFieldProps}
+              onSubmitEditing={() => artistInput.current?.focus()}
+            />
+          )}
+        </form.Field>
+        <form.Field name="artist">
+          {(field) => (
+            <TextField
+              ref={artistInput}
+              label="Interpret"
+              required
+              value={field.state.value ?? ''}
+              onChangeText={field.handleChange}
+              error={firstError(field.state.meta.errors)}
+              {...nextFieldProps}
+              onSubmitEditing={() => versionLabelInput.current?.focus()}
+            />
+          )}
+        </form.Field>
+        <form.Field name="versionLabel">
+          {(field) => (
+            <TextField
+              ref={versionLabelInput}
+              label="Version"
+              placeholder="z. B. Radio Edit, Live"
+              value={field.state.value ?? ''}
+              onChangeText={field.handleChange}
+              error={firstError(field.state.meta.errors)}
+              {...nextFieldProps}
+              onSubmitEditing={() => isrcInput.current?.focus()}
+            />
+          )}
+        </form.Field>
+        <form.Field name="isrc">
+          {(field) => (
+            <TextField
+              ref={isrcInput}
+              label="ISRC"
+              helper="12 Zeichen, z. B. DEDEM2600001"
+              autoCapitalize="characters"
+              autoCorrect={false}
+              value={field.state.value ?? ''}
+              onChangeText={field.handleChange}
+              error={firstError(field.state.meta.errors)}
+              returnKeyType="done"
+              onSubmitEditing={submit}
+            />
+          )}
+        </form.Field>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: footerPaddingBottom }]}>
         {upsert.isError && <Banner tone="error" message={SAVE_FAILED} />}

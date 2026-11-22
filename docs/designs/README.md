@@ -18,7 +18,7 @@ The orange numbered markers next to each wireframe refer to the notes below. Ite
 ## Shared rules
 
 - **Tokens where one exists.** Colours, spacing, font sizes and radii come from `src/components/theme.ts`. All colours are tokens. A few sizes have no token yet and are proposals, listed in the table below; use the literal value (or add a token in a separate ticket), and use the token everywhere else. Screen padding is `spacing.md` (16).
-- **Building blocks first.** Use `Screen`, `PrimaryButton`, `DanceCandidateRow`, `LoadingState`, `ErrorState` and `EmptyState` as they are. Don't change their API inside a screen ticket (AGENTS.md: stop and report what is missing).
+- **Building blocks first.** Use `Screen`, `Button`, `DanceCandidateRow`, `LoadingState`, `ErrorState` and `EmptyState` as they are. Don't change their API inside a screen ticket (AGENTS.md: stop and report what is missing).
 - **Section labels.** Uppercase, 13 px, weight 700, `colors.textMuted`. On lists they sit on a `colors.surface` band.
 - **Info banner.** `colors.surface` background, 4 px `colors.primary` bar on the left, text `fontSizes.sm`. Used for the measurement banner ("Messung: 126 BPM · gerader Takt") and the octave hint. With a `colors.error` bar it is an inline save error.
 - **Meter wording.** A measurement only knows `Meter` (`triple`, `duple`, `unknown`), so show `triple` → "3/4-Takt", `duple` → "gerader Takt", `unknown` → "Takt unbekannt". Never show "4/4" for a measurement: `duple` can be 2/4 or 4/4. The dance list (T-403) may show 2/4, 3/4 or 4/4 because there it comes from the dance's own `beatsPerBar`.
@@ -33,8 +33,8 @@ The orange numbered markers next to each wireframe refer to the notes below. Ite
 
 These designs need two things the shared components from T-402 don't offer. Per AGENTS.md they are not built inside a screen ticket but in T-411 (#90), which T-407, T-408 and T-409 depend on:
 
-- **Secondary button.** Listen ("Abbrechen"), measured ("Tempo per Tippen korrigieren"), tap ("Zurücksetzen") and feedback ("Anderer Tanz …") use an outlined low-emphasis button: 48 px tall, `radius.md`, 1.5 px `colors.primary` border, label in `colors.primary`, weight 600. T-411 adds it as `variant="secondary"` on `PrimaryButton` (or a `SecondaryButton`).
-- **`ErrorState` with a custom action.** Its button is always "Erneut versuchen". T-411 adds an `actionLabel`, so the measured screen's "Messung ungültig." can offer "Zurück zum Hören".
+- **Secondary button.** Listen ("Abbrechen"), measured ("Tempo per Tippen korrigieren"), tap ("Zurücksetzen") and feedback ("Anderer Tanz …") use an outlined low-emphasis button: 48 px tall, `radius.md`, 1.5 px `colors.primary` border, label in `colors.primary`, weight 600. T-411 renames `PrimaryButton` to `Button` and adds it as `<Button variant="secondary">`; the default `variant="primary"` is the filled button.
+- **`ErrorState` with a custom action.** Its button is always "Erneut versuchen". T-411 adds `actionLabel` (default "Erneut versuchen", callback stays `onRetry`), so the measured screen's "Messung ungültig." can offer "Zurück zum Hören".
 
 ### Sizes without a token (proposals)
 
@@ -62,7 +62,7 @@ These designs need two things the shared components from T-402 don't offer. Per 
 1. Search field on `colors.surface`, 48 px, `radius.md`, magnifier on the left, clear button (×) on the right once there is text. Placeholder "Titel oder Interpret". `autoFocus` on tab focus is optional. Below 2 characters show `EmptyState` "Lied suchen" with the hint.
 2. When the screen was opened from `measured` with a measurement, show the info banner "Messung: 126 BPM · gerader Takt" above the field and carry the params on to `recording/[id]` and `recording/new`.
 3. Result row: title (`md`, 600), second line "Interpret · Version" (`sm`, muted), chevron on the right, 64 px tall, divider. A muted count "3 Treffer" sits above the list. Tap opens `recording/[id]`.
-4. No results: `EmptyState` "Keine Treffer" with the search text quoted and `PrimaryButton` "Lied anlegen" → `recording/new` with the search text prefilled as the title.
+4. No results: `EmptyState` "Keine Treffer" with the search text quoted and `Button` "Lied anlegen" → `recording/new` with the search text prefilled as the title.
 
 - **Loading:** keep the field and the previous results, show a small `ActivityIndicator` in place of the count (no full-screen spinner while typing). **Error:** `ErrorState` "Suche fehlgeschlagen. Bitte prüfe deine Internetverbindung." with retry.
 - **Accessibility:** field `accessibilityLabel="Lied suchen"`, clear button "Suche löschen". Announce the result count (live region plus `announceForAccessibility`, see shared rules). Row label "Demo: Sommerwalzer von Demo-Orchester".
@@ -71,7 +71,7 @@ These designs need two things the shared components from T-402 don't offer. Per 
 
 1. When `measurementBpm`/`meter` are present, show the info banner "Messung: 126 BPM · gerader Takt" at the top.
 2. Fields: label above (`sm`, 600, "*" for required, "(optional)" for the rest), 48 px input with a 1 px `colors.textMuted` border and `radius.md`. ISRC has the helper "12 Zeichen, z. B. DEDEM2600001", `autoCapitalize="characters"`.
-3. `PrimaryButton` "Speichern", full width, pinned to the bottom above the keyboard (`KeyboardAvoidingView`). While saving it is disabled with the label "Wird gespeichert …".
+3. `Button` "Speichern", full width, pinned to the bottom above the keyboard (`KeyboardAvoidingView`). While saving it is disabled with the label "Wird gespeichert …".
 4. Validation errors (zod) appear under the field in `colors.error`, the border turns 2 px `colors.error`. Validate on submit, then on change for fields that already show an error. Move focus to the first invalid field.
 5. A failed save keeps the input and shows an inline error banner above the button. Saving again is allowed.
 
@@ -83,16 +83,16 @@ These designs need two things the shared components from T-402 don't offer. Per 
 2. Recommendation card on `colors.surface`, `radius.md`: source line first ("✓ Von N Tänzern bestätigt", "Geschätzt aus Tempo" or "Kombiniert"), then up to 3 `DanceCandidateRow`s. The "Bestätigt" badge only shows on verified candidates.
 3. Tempo section "Tempo (Median)": "87 BPM · 3/4-Takt · 7 Messungen" (meter wording as in the shared rules, e.g. "gerader Takt"). Hide the section when there are no measurements.
 4. Dashed placeholder for the feedback component (filled by T-409).
-5. Scenario F: `EmptyState` "Noch keine Daten – hilf mit" with a short explanation and `PrimaryButton` "Zuhören" → listen tab.
+5. Scenario F: `EmptyState` "Noch keine Daten – hilf mit" with a short explanation and `Button` "Zuhören" → listen tab.
 
 - **Loading:** `LoadingState`. **Error:** `ErrorState` with retry (refetch). An unknown id shows `EmptyState` "Lied nicht gefunden".
 - **Accessibility:** the stack header stays "Lied" (`SCREEN_TITLES.recording`); the song title in the content gets `accessibilityRole="header"`. The source line is read before the rows.
 
 ## T-407 Listen
 
-1. Idle: `PrimaryButton size="large"` "Zuhören" centred on a 240 px `colors.surface` circle (the large button is about 180 px wide), with the hint "Halte dein Handy in Richtung Lautsprecher. Das dauert 15 Sekunden." below.
+1. Idle: `Button size="large"` "Zuhören" centred on a 240 px `colors.surface` circle (the large button is about 180 px wide), with the hint "Halte dein Handy in Richtung Lautsprecher. Das dauert 15 Sekunden." below.
 2. Listening: progress ring (track `colors.track`, progress `colors.primary`, 12 px stroke) counting down the remaining seconds, "Ich höre zu …" below.
-3. "Abbrechen" as the secondary button (see "Missing shared pieces") returns to idle.
+3. "Abbrechen" as `<Button variant="secondary">` returns to idle.
 4. Error: `ErrorState` "Das Tempo konnte nicht bestimmt werden. Versuche es näher am Lautsprecher." with "Erneut versuchen". `ErrorState` centres itself, so the tip is part of the message, not a separate line. On success navigate to `measured` straight away (no done screen).
 
 - **Accessibility:** the ring is `accessibilityRole="progressbar"` with `accessibilityValue={{ min: 0, max: 15, now: elapsed }}` and the label "Zuhören, noch 9 Sekunden". Announce start and end of listening. Respect reduced motion: no pulsing animation when `AccessibilityInfo.isReduceMotionEnabled()`.
@@ -100,7 +100,7 @@ These designs need two things the shared components from T-402 don't offer. Per 
 ## T-408 Result (measurement)
 
 1. Big BPM (64 px, 700, rounded to a whole number for display) with "BPM" below and "3/4-Takt · Sicherheit 82 %" (meter wording as in the shared rules). Then "Passende Tänze" with up to 3 `DanceCandidateRow`s (score as confidence). Example: 87 BPM `triple` gives Langsamer Walzer 100 % and Wiener Walzer 60 % (octave 2).
-2. Actions pinned at the bottom: secondary "Tempo per Tippen korrigieren" → `tap`, primary "Lied zuordnen" → search with the measurement.
+2. Actions pinned at the bottom: `variant="secondary"` "Tempo per Tippen korrigieren" → `tap`, primary "Lied zuordnen" → search with the measurement.
 3. When any shown candidate has `octave ≠ 1`, show the info banner "Evtl. doppeltes/halbes Tempo" with a one-line explanation using `matchedBpm` (e.g. "Bei 87 BPM passt Langsamer Walzer.").
 4. No candidates: `EmptyState` "Kein passender Tanz" with a hint; both actions stay. This is a defensive state: with the octave search, `rankDances` probably returns candidates for every plausible tempo (40–260 BPM), so the 232 BPM in the wireframe is only a stand-in.
 
@@ -112,7 +112,7 @@ These designs need two things the shared components from T-402 don't offer. Per 
 
 5. Large tap area (300 px tall, `colors.surface`, `radius` 24, dashed `colors.primary` border before the first tap). It reacts on `onPressIn` for accurate timing and flashes `colors.track` while pressed.
 6. "Übernehmen" is disabled until `bpmFromTaps` returns a value. The modal header has "Abbrechen" on the left.
-7. Live BPM above the area (56 px) with the tap count. A pause over 2 s restarts automatically, the hint says so. _(optional)_ "Zurücksetzen" (secondary button) clears the series.
+7. Live BPM above the area (56 px) with the tap count. A pause over 2 s restarts automatically, the hint says so. _(optional)_ "Zurücksetzen" (`variant="secondary"`) clears the series.
 
 - **Accessibility:** tap area `accessibilityRole="button"`, label "Im Takt tippen", `accessibilityHint` "Mindestens 4 Mal tippen". Announce the live BPM (live region plus `announceForAccessibility`) only every few taps so screen readers aren't flooded. _(optional)_ Haptic feedback on each tap.
 
@@ -120,7 +120,7 @@ These designs need two things the shared components from T-402 don't offer. Per 
 
 1. Below the recommendation in `recording/[id]`: heading "Passt das?" (`lg`, 600, header role) and a one-line hint.
 2. One row per candidate: name, vote line ("Deine Stimme · 6 Stimmen", "1 Stimme", "Noch keine Stimme"), thumbs-up toggle (44 px circle, 48 px target). Own vote: filled `colors.primary` button, row on `colors.surface`, vote line in `colors.primary`. Tapping again withdraws the vote. Optimistic update.
-3. "Anderer Tanz …" (secondary button, see "Missing shared pieces") opens the picker.
+3. "Anderer Tanz …" (`<Button variant="secondary">`) opens the picker.
 4. `AlreadyVotedError` and other write errors show an inline notice under the list instead of crashing; the optimistic change is rolled back. `AlreadyVotedError` normally only happens in a race (for example a double tap or a second device), because the toggle already shows the user's own vote.
 5. Picker: `Modal` with `onRequestClose` (required on Android for the back button; `presentationStyle="pageSheet"` only affects iOS) "Welcher Tanz passt?" with "Schließen", all dances grouped like T-403. The user's own vote is marked "✓ Deine Stimme". Choosing a dance casts the vote and closes the sheet.
 

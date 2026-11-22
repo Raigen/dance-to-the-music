@@ -1,0 +1,167 @@
+import { PostgrestError } from '@supabase/supabase-js';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Text } from 'react-native';
+import type { ReactNode } from 'react';
+import { Stack } from 'expo-router';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+
+import NewRecordingScreen from '../app/recording/new';
+import { supabase } from '@/lib/supabase';
+
+// jest.setup.ts stubs out Stack; the screen needs a real header for its height.
+jest.unmock('expo-router');
+jest.mock('@/lib/supabase', () => ({
+  supabase: { rpc: jest.fn() },
+}));
+
+const rpc = supabase.rpc as unknown as jest.Mock;
+
+const RECORDING_ID = '0b9a4c1e-5f7d-4e8a-9c2b-1d3e5f7a9b0c';
+
+function RecordingStub() {
+  return <Text>Lied-Detail</Text>;
+}
+
+function Providers({ children }: { children: ReactNode }) {
+  const client = new QueryClient({
+    defaultOptions: { mutations: { retry: false, gcTime: Infinity } },
+  });
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
+
+async function renderNewRecording(initialUrl = '/recording/new') {
+  return renderRouter(
+    {
+      _layout: () => <Stack />,
+      'recording/new': NewRecordingScreen,
+      'recording/[id]': RecordingStub,
+    },
+    { initialUrl, wrapper: Providers },
+  );
+}
+
+function field(name: string) {
+  return screen.getByLabelText(name);
+}
+
+async function fillRequired() {
+  await fireEvent.changeText(field('Titel'), 'Demo: Xylofon');
+  await fireEvent.changeText(field('Interpret'), 'Die Beispiele');
+}
+
+async function save() {
+  await fireEvent.press(screen.getByRole('button', { name: 'Speichern' }));
+}
+
+beforeEach(() => {
+  rpc.mockReset();
+});
+
+describe('NewRecordingScreen', () => {
+  it('shows an error under each empty required field and does not save', async () => {
+    await renderNewRecording();
+
+    await save();
+
+    expect(screen.getByText('Bitte gib einen Titel ein.')).toBeOnTheScreen();
+    expect(screen.getByText('Bitte gib einen Interpreten ein.')).toBeOnTheScreen();
+    expect(field('Titel')).toHaveProp('accessibilityHint', 'Bitte gib einen Titel ein.');
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('rejects a malformed ISRC', async () => {
+    await renderNewRecording();
+    await fillRequired();
+    await fireEvent.changeText(field('ISRC'), 'DE-123');
+
+    await save();
+
+    expect(
+      screen.getByText('Die ISRC besteht aus 12 Zeichen, z. B. DEDEM2600001.'),
+    ).toBeOnTheScreen();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('clears a field error as soon as the input becomes valid', async () => {
+    await renderNewRecording();
+    await save();
+
+    await fireEvent.changeText(field('Titel'), 'Demo: Xylofon');
+
+    expect(screen.queryByText('Bitte gib einen Titel ein.')).not.toBeOnTheScreen();
+    expect(screen.getByText('Bitte gib einen Interpreten ein.')).toBeOnTheScreen();
+  });
+
+  it('saves the recording and replaces the screen with its result', async () => {
+    rpc.mockResolvedValue({ data: RECORDING_ID, error: null });
+    const router = await renderNewRecording();
+    await fillRequired();
+    await fireEvent.changeText(field('Version'), 'Radio Edit');
+    await fireEvent.changeText(field('ISRC'), 'dedem2600042');
+
+    await save();
+
+    expect(await screen.findByText('Lied-Detail')).toBeOnTheScreen();
+    expect(router.getPathname()).toBe(`/recording/${RECORDING_ID}`);
+    expect(rpc).toHaveBeenCalledWith('upsert_recording', {
+      p_title: 'Demo: Xylofon',
+      p_artist: 'Die Beispiele',
+      p_isrc: 'DEDEM2600042',
+      p_version_label: 'Radio Edit',
+    });
+  });
+
+  it('keeps the input and shows an error banner when saving fails', async () => {
+    rpc.mockResolvedValue({
+      data: null,
+      error: new PostgrestError({ message: 'boom', details: '', hint: '', code: 'XX000' }),
+    });
+    await renderNewRecording();
+    await fillRequired();
+
+    await save();
+
+    expect(
+      await screen.findByText('Speichern fehlgeschlagen. Bitte erneut versuchen.'),
+    ).toBeOnTheScreen();
+    expect(field('Titel')).toHaveDisplayValue('Demo: Xylofon');
+
+    rpc.mockResolvedValue({ data: RECORDING_ID, error: null });
+    await save();
+    expect(await screen.findByText('Lied-Detail')).toBeOnTheScreen();
+  });
+
+  it('prefills the title from the search', async () => {
+    await renderNewRecording('/recording/new?title=Xylofon');
+
+    expect(field('Titel')).toHaveDisplayValue('Xylofon');
+  });
+
+  it.each([
+    ['duple', 'Messung: 126 BPM · gerader Takt'],
+    ['triple', 'Messung: 126 BPM · 3/4-Takt'],
+    ['unknown', 'Messung: 126 BPM · Takt unbekannt'],
+  ])('shows the measurement banner for meter "%s"', async (meter, text) => {
+    await renderNewRecording(`/recording/new?measurementBpm=126&meter=${meter}`);
+
+    expect(screen.getByText(text)).toBeOnTheScreen();
+  });
+
+  it('shows no measurement banner without a valid BPM', async () => {
+    await renderNewRecording('/recording/new?measurementBpm=abc&meter=duple');
+
+    expect(screen.queryByText(/^Messung:/)).not.toBeOnTheScreen();
+  });
+
+  it('disables the button while saving', async () => {
+    rpc.mockReturnValue(new Promise(() => {}));
+    await renderNewRecording();
+    await fillRequired();
+
+    await save();
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Wird gespeichert …' })).toBeDisabled(),
+    );
+  });
+});

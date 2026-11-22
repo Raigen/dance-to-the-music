@@ -64,7 +64,6 @@ describe('tabs', () => {
 describe('stack routes', () => {
   it.each([
     ['/recording/42', 'Lied'],
-    ['/recording/new', 'Lied anlegen'],
     ['/measured', 'Messergebnis'],
     ['/tap', 'Tempo tippen'],
   ])('opens %s with title "%s"', async (path, title) => {
@@ -72,5 +71,13 @@ describe('stack routes', () => {
 
     expect(await screen.findByRole('header', { name: title })).toBeOnTheScreen();
     expect(router.getPathname()).toBe(path);
+  });
+
+  // The native stack header is not rendered in tests, so look for the form.
+  it('opens /recording/new with the song form', async () => {
+    const router = await renderRouter(appRoutes, { initialUrl: '/recording/new' });
+
+    expect(await screen.findByRole('button', { name: 'Speichern' })).toBeOnTheScreen();
+    expect(router.getPathname()).toBe('/recording/new');
   });
 });

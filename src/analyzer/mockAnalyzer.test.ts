@@ -50,13 +50,24 @@ describe('createMockAnalyzer', () => {
     expect(jest.getTimerCount()).toBe(0);
   });
 
-  it('rejects at once with an AbortError when the signal is already aborted', async () => {
+  it('rejects at once when the signal is already aborted', async () => {
+    const controller = new AbortController();
+    controller.abort('cancelled');
+
+    await expect(
+      createMockAnalyzer([A]).analyze({ durationMs: 5_000, signal: controller.signal }),
+    ).rejects.toBe('cancelled');
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('falls back to an AbortError when the signal has no reason', async () => {
+    // Older AbortController polyfills (as on some React Native engines) leave `reason` undefined,
+    // which a real controller in Node never does.
     const signal = { aborted: true, reason: undefined } as unknown as AbortSignal;
 
     await expect(createMockAnalyzer([A]).analyze({ durationMs: 5_000, signal })).rejects.toThrow(
       expect.objectContaining({ name: 'AbortError' }),
     );
-    expect(jest.getTimerCount()).toBe(0);
   });
 
   it('does not advance the rotation when an analysis is aborted', async () => {

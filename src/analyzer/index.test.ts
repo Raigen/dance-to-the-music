@@ -1,5 +1,7 @@
 import type * as AnalyzerModule from './index';
-import type { AnalyzerKind } from './index';
+import { MOCK_RESULTS } from './mockAnalyzer';
+
+type AnalyzerKind = AnalyzerModule.AnalyzerKind;
 
 function loadWithEnv(kind: AnalyzerKind): typeof AnalyzerModule {
   let loaded: typeof AnalyzerModule | undefined;
@@ -19,9 +21,7 @@ describe('getAnalyzer', () => {
     try {
       const promise = loadWithEnv('mock').getAnalyzer().analyze({ durationMs: 10 });
       jest.advanceTimersByTime(10);
-      await expect(promise).resolves.toEqual(
-        expect.objectContaining({ bpm: expect.any(Number), confidence: expect.any(Number) }),
-      );
+      await expect(promise).resolves.toEqual(MOCK_RESULTS[0]);
     } finally {
       jest.useRealTimers();
     }

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
 import { supabase } from '@/lib/supabase';
@@ -119,13 +119,17 @@ export async function upsertRecording(input: RecordingInput): Promise<string> {
   return recordingIdSchema.parse(data);
 }
 
-/** Search results for `q`; stays idle below two characters. */
+/**
+ * Search results for `q`; stays idle below two characters. While a new
+ * query loads, `data` keeps the previous results (`isPlaceholderData`).
+ */
 export function useRecordingSearch(q: string) {
   const query = normalizeSearchQuery(q);
   return useQuery({
     queryKey: queryKeys.recordings.search(query),
     queryFn: () => searchRecordings(query),
     enabled: query.length >= MIN_SEARCH_LENGTH,
+    placeholderData: keepPreviousData,
   });
 }
 

@@ -57,7 +57,8 @@ describe('tabs', () => {
     );
 
     expect(router.getPathname()).toBe(path);
-    expect(await screen.findByRole('header', { name: title })).toBeOnTheScreen();
+    // The tab navigator's header title (role "heading"), not a title inside the screen.
+    expect(await screen.findByRole('heading', { name: title })).toBeOnTheScreen();
   });
 });
 

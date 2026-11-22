@@ -39,8 +39,13 @@ describe('rankDances', () => {
     const rumbaOnly = DANCES.filter((dance) => dance.slug === 'rumba');
     // Rumba is 25–27 TPM at 4 beats per bar: 112 BPM = 28 TPM is 1 TPM above the range.
     expect(rankDances({ bpm: 112, meter: 'duple' }, rumbaOnly)[0]?.score).toBeCloseTo(0.75);
-    // 160 BPM = 40 TPM; half is 20 TPM (5 below), double is 80 TPM: nothing within reach.
-    expect(rankDances({ bpm: 160, meter: 'duple' }, rumbaOnly)).toEqual([]);
+    // 124 BPM = 31 TPM is exactly 4 TPM above the range; half and double are far off.
+    expect(rankDances({ bpm: 124, meter: 'duple' }, rumbaOnly)).toEqual([]);
+  });
+
+  it('returns an empty result for 300 BPM', () => {
+    expect(rankDances({ bpm: 300, meter: 'duple' })).toEqual([]);
+    expect(rankDances({ bpm: 300, meter: 'triple' })).toEqual([]);
   });
 
   it('never ranks social dances', () => {

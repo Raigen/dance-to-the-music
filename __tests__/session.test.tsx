@@ -1,11 +1,12 @@
 import type { Session } from '@supabase/supabase-js';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import TabsLayout from '../app/(tabs)/_layout';
 import ListenScreen from '../app/(tabs)/listen';
 import * as rootLayout from '../app/_layout';
 import { ensureSession } from '@/lib/auth';
 import { queryClient } from '@/lib/queryClient';
+import { supabase } from '@/lib/supabase';
 
 jest.unmock('expo-router');
 jest.mock('@/lib/auth', () => ({ ensureSession: jest.fn() }));
@@ -55,5 +56,17 @@ describe('root layout session', () => {
 
     expect(await screen.findByRole('header', { name: 'Hören' })).toBeOnTheScreen();
     expect(mockEnsureSession).toHaveBeenCalledTimes(2);
+  });
+
+  it('starts a new session after a sign-out', async () => {
+    mockEnsureSession.mockResolvedValue({} as Session);
+
+    await renderRouter(routes, { initialUrl: '/listen' });
+    expect(await screen.findByRole('header', { name: 'Hören' })).toBeOnTheScreen();
+
+    await supabase.auth.signOut({ scope: 'local' });
+
+    await waitFor(() => expect(mockEnsureSession).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole('header', { name: 'Hören' })).toBeOnTheScreen();
   });
 });

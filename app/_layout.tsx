@@ -1,5 +1,6 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
 
 import { queryKeys } from '@/api/keys';
 import { ErrorState } from '@/components/ErrorState';
@@ -40,7 +41,19 @@ function SessionGate({ children }: { children: React.ReactNode }) {
     retry: false,
   });
 
-  if (session.isPending) return <LoadingState />;
+  // After a sign-out or a rejected refresh token Supabase drops the session,
+  // so start over with a fresh (anonymous) one. The reset runs outside the
+  // callback because Supabase must not be called from inside it.
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setTimeout(() => queryClient.resetQueries({ queryKey: queryKeys.session }), 0);
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  if (session.isPending || (session.isError && session.isFetching)) return <LoadingState />;
   if (session.isError) {
     return (
       <ErrorState

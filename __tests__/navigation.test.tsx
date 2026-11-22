@@ -11,11 +11,15 @@ import MeasuredScreen from '../app/measured';
 import RecordingScreen from '../app/recording/[id]';
 import NewRecordingScreen from '../app/recording/new';
 import TapScreen from '../app/tap';
+import { queryClient } from '@/lib/queryClient';
 
 // jest.setup.ts stubs out Stack; these tests need the real navigators.
 jest.unmock('expo-router');
 // The root layout waits for a Supabase session; these tests start signed in.
 jest.mock('@/lib/auth', () => ({ ensureSession: jest.fn(async () => ({})) }));
+
+// Each test starts without a cached session, so the root layout's gate runs.
+afterEach(() => queryClient.clear());
 
 const appRoutes = {
   _layout: rootLayout,

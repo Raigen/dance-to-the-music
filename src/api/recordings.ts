@@ -74,6 +74,12 @@ export const recordingInputSchema = z.object({
 /** What a caller passes to create or find a recording. */
 export type RecordingInput = z.input<typeof recordingInputSchema>;
 
+function isRefinement(previous: string, next: string): boolean {
+  const a = previous.toLowerCase();
+  const b = next.toLowerCase();
+  return a.startsWith(b) || b.startsWith(a);
+}
+
 function normalizeSearchQuery(q: string): string {
   return q.trim();
 }
@@ -119,13 +125,24 @@ export async function upsertRecording(input: RecordingInput): Promise<string> {
   return recordingIdSchema.parse(data);
 }
 
-/** Search results for `q`; stays idle below two characters. */
+/**
+ * Search results for `q`; stays idle below two characters. While a refined
+ * query loads (one extends or shortens the last query with results, e.g.
+ * "Demo" → "Demo: S"), `data` keeps those results (`isPlaceholderData`).
+ * An unrelated query starts empty, so old hits don't pose as new ones.
+ */
 export function useRecordingSearch(q: string) {
   const query = normalizeSearchQuery(q);
   return useQuery({
     queryKey: queryKeys.recordings.search(query),
     queryFn: () => searchRecordings(query),
     enabled: query.length >= MIN_SEARCH_LENGTH,
+    placeholderData: (previousData, previousQuery) => {
+      const previousQ = previousQuery?.queryKey.at(-1);
+      return typeof previousQ === 'string' && isRefinement(previousQ, query)
+        ? previousData
+        : undefined;
+    },
   });
 }
 

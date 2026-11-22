@@ -35,9 +35,12 @@ select pg_temp.measure('00000000-0000-0000-0000-0000000000b1', 176, null);
 -- b3: no measurement knows the meter
 select pg_temp.measure('00000000-0000-0000-0000-0000000000b3', 120, null);
 
--- b4: meter tie
+-- b4: 2:2 meter tie, plus a measurement without meter that must not break it
 select pg_temp.measure('00000000-0000-0000-0000-0000000000b4', 100, 'triple');
+select pg_temp.measure('00000000-0000-0000-0000-0000000000b4', 101, 'triple');
 select pg_temp.measure('00000000-0000-0000-0000-0000000000b4', 102, 'duple');
+select pg_temp.measure('00000000-0000-0000-0000-0000000000b4', 103, 'duple');
+select pg_temp.measure('00000000-0000-0000-0000-0000000000b4', 104, null);
 
 -- a measurement without a recording must not show up as a row
 select pg_temp.measure(null, 120, 'duple');

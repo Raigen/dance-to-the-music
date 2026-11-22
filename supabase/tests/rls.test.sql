@@ -1,5 +1,5 @@
 begin;
-select plan(27);
+select plan(37);
 
 -- Fixtures, created as the table owner before switching roles.
 insert into auth.users (id) values
@@ -7,7 +7,9 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000000b');
 
 insert into public.dances (slug, name_de, category, meter, beats_per_bar, tempo_source)
-values ('test-cha-cha', 'Test-Cha-Cha', 'latin', 'duple', 4, 'test');
+values
+  ('test-cha-cha', 'Test-Cha-Cha', 'latin', 'duple', 4, 'test'),
+  ('test-discofox', 'Test-Discofox', 'social', 'duple', 4, 'test');
 
 insert into public.recordings (id, title, artist, created_by)
 values ('00000000-0000-0000-0000-0000000000f1', 'Testlied', 'Testband', '00000000-0000-0000-0000-00000000000a');
@@ -56,6 +58,17 @@ select throws_ok(
   '42501', null, 'anon cannot insert measurements'
 );
 
+select throws_ok(
+  $$update public.dances set name_de = 'Anon'$$,
+  '42501', null, 'anon cannot update dances'
+);
+select throws_ok(
+  $$delete from public.dances$$,
+  '42501', null, 'anon cannot delete dances'
+);
+delete from public.dance_votes;
+delete from public.measurements;
+
 -- user A (authenticated, e.g. an anonymous sign-in) -------------------------
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "00000000-0000-0000-0000-00000000000a", "role": "authenticated", "is_anonymous": true}';
@@ -77,8 +90,18 @@ select throws_ok(
     values ('user-dance', 'X', 'social', 'duple', 4, 'test')$$,
   '42501', null, 'a user cannot insert dances'
 );
-update public.dances set name_de = 'Changed' where slug = 'test-cha-cha';
-delete from public.dances where slug = 'test-cha-cha';
+select throws_ok(
+  $$update public.dances set name_de = 'Changed' where slug = 'test-cha-cha'$$,
+  '42501', null, 'a user cannot update dances'
+);
+select throws_ok(
+  $$delete from public.dances where slug = 'test-cha-cha'$$,
+  '42501', null, 'a user cannot delete dances'
+);
+select throws_ok(
+  $$truncate public.dances cascade$$,
+  '42501', null, 'a user cannot truncate dances'
+);
 
 -- recordings: insert own only, no update/delete
 select lives_ok(
@@ -95,8 +118,15 @@ select throws_ok(
   $$insert into public.recordings (title, artist) values ('Ohne', 'Band')$$,
   '42501', null, 'a user cannot create a recording without created_by'
 );
-update public.recordings set title = 'Changed' where id = '00000000-0000-0000-0000-0000000000f1';
-delete from public.recordings where id = '00000000-0000-0000-0000-0000000000f1';
+select throws_ok(
+  $$update public.recordings set title = 'Changed'
+    where created_by = '00000000-0000-0000-0000-00000000000a'$$,
+  '42501', null, 'a user cannot update their own recordings'
+);
+select throws_ok(
+  $$delete from public.recordings where created_by = '00000000-0000-0000-0000-00000000000a'$$,
+  '42501', null, 'a user cannot delete their own recordings'
+);
 
 -- dance_votes / measurements: insert own only
 select lives_ok(
@@ -120,13 +150,33 @@ select throws_ok(
   '42501', null, 'a user cannot add a measurement with another user''s user_id'
 );
 
--- no updates; delete only own rows
-update public.dance_votes set dance_slug = 'test-cha-cha', user_id = '00000000-0000-0000-0000-00000000000a';
-update public.measurements set bpm = 200;
+-- no updates, not even on own rows
+select throws_ok(
+  $$update public.dance_votes set dance_slug = 'test-discofox'
+    where id = '00000000-0000-0000-0000-0000000000a1'$$,
+  '42501', null, 'a user cannot update their own vote'
+);
+select throws_ok(
+  $$update public.measurements set bpm = 200
+    where id = '00000000-0000-0000-0000-0000000000a2'$$,
+  '42501', null, 'a user cannot update their own measurement'
+);
+
+-- delete only own rows
 delete from public.dance_votes where id = '00000000-0000-0000-0000-0000000000b1';
 delete from public.measurements where id = '00000000-0000-0000-0000-0000000000b2';
 delete from public.dance_votes where id = '00000000-0000-0000-0000-0000000000a1';
 delete from public.measurements where id = '00000000-0000-0000-0000-0000000000a2';
+
+-- authenticated session without a user id: auth.uid() is null
+set local request.jwt.claims to '{"role": "authenticated"}';
+
+select throws_ok(
+  $$insert into public.recordings (title, artist) values ('Ohne Nutzer', 'Band')$$,
+  '42501', null, 'without a user id no recording can be created'
+);
+delete from public.dance_votes;
+delete from public.measurements;
 
 -- verify as the table owner, bypassing RLS
 reset role;
@@ -134,22 +184,22 @@ reset role;
 select is(
   (select name_de from public.dances where slug = 'test-cha-cha'),
   'Test-Cha-Cha',
-  'a user cannot update or delete dances'
+  'nobody could change or delete dances'
 );
 select is(
   (select title from public.recordings where id = '00000000-0000-0000-0000-0000000000f1'),
   'Testlied',
-  'a user cannot update or delete recordings'
+  'nobody could change or delete recordings'
 );
 select is(
   (select count(*)::int from public.dance_votes where user_id = '00000000-0000-0000-0000-00000000000b'),
   1,
-  'a user cannot update or delete another user''s vote'
+  'nobody could change or delete another user''s vote'
 );
 select is(
   (select count(*)::int from public.measurements where user_id = '00000000-0000-0000-0000-00000000000b' and bpm = 121),
   1,
-  'a user cannot update or delete another user''s measurement'
+  'nobody could change or delete another user''s measurement'
 );
 select is(
   (select count(*)::int from public.dance_votes where id = '00000000-0000-0000-0000-0000000000a1'),

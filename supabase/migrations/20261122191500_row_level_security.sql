@@ -48,3 +48,13 @@ create policy dance_votes_insert_own on public.dance_votes
 create policy dance_votes_delete_own on public.dance_votes
   for delete to authenticated
   using (user_id = (select auth.uid()));
+
+-- Keep table grants in line with the policies. RLS does not cover TRUNCATE,
+-- and blocked updates/deletes should fail loudly instead of affecting 0 rows.
+revoke truncate, trigger, references
+  on public.dances, public.recordings, public.measurements, public.dance_votes
+  from anon, authenticated;
+
+revoke insert, update, delete on public.dances from anon, authenticated;
+revoke update, delete on public.recordings from anon, authenticated;
+revoke update on public.measurements, public.dance_votes from anon, authenticated;

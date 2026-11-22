@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1272" height="844" viewBox="0 0 1272 844" role="img" aria-label="T-408 Result screen (measurement) wireframes">
+<title>T-408 Result screen (measurement) wireframes</title>
+<rect x="0" y="0" width="1272" height="844" rx="0" fill="#FAFAFC"/>
+<g transform="translate(40,64)">
+<rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
+<clipPath id="clip40"><rect x="0" y="0" width="360" height="740" rx="22"/></clipPath>
+<g clip-path="url(#clip40)">
+<rect x="0" y="0" width="360" height="740" rx="0" fill="#FFFFFF"/>
+<text x="16" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1C1B1F" font-weight="600" text-anchor="start">9:41</text>
+<text x="344" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10" fill="#1C1B1F" font-weight="400" text-anchor="end">▮▮▮</text>
+<line x1="0" y1="80" x2="360" y2="80" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="59" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" fill="#5B3FA8" font-weight="400" text-anchor="start">‹</text>
+<text x="34" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="400" text-anchor="start">Hören</text>
+<text x="180.0" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="17" fill="#1C1B1F" font-weight="600" text-anchor="middle">Messergebnis</text>
+<text x="180.0" y="164" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="64" fill="#1C1B1F" font-weight="700" text-anchor="middle">87</text>
+<text x="180.0" y="192" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="600" text-anchor="middle">BPM</text>
+<text x="180.0" y="220" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="middle">3/4-Takt · Sicherheit 82 %</text>
+<circle cx="320" cy="140" r="10" fill="#C2410C"/><text x="320" y="144.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="16" y="258" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#5F5B66" font-weight="700" text-anchor="start">PASSENDE TÄNZE</text>
+<text x="16" y="292" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="600" text-anchor="start">Langsamer Walzer</text>
+<text x="344" y="292" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="end">91 %</text>
+<rect x="16" y="304" width="328" height="8" rx="4" fill="#E3DEEE"/>
+<rect x="16" y="304" width="298.48" height="8" rx="4" fill="#5B3FA8"/>
+<text x="16" y="344" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="600" text-anchor="start">Slowfox</text>
+<text x="344" y="344" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="end">34 %</text>
+<rect x="16" y="356" width="328" height="8" rx="4" fill="#E3DEEE"/>
+<rect x="16" y="356" width="111.52" height="8" rx="4" fill="#5B3FA8"/>
+<text x="16" y="396" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="600" text-anchor="start">Rumba</text>
+<text x="344" y="396" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="end">12 %</text>
+<rect x="16" y="408" width="328" height="8" rx="4" fill="#E3DEEE"/>
+<rect x="16" y="408" width="39.36" height="8" rx="4" fill="#5B3FA8"/>
+<rect x="16" y="676" width="328" height="48" rx="8" fill="#5B3FA8"/>
+<text x="180.0" y="705.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Lied zuordnen</text>
+<rect x="16" y="616" width="328" height="48" rx="8" fill="none" stroke="#5B3FA8" stroke-width="1.5"/>
+<text x="180.0" y="646" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="600" text-anchor="middle">Tempo per Tippen korrigieren</text>
+<circle cx="336" cy="700" r="10" fill="#C2410C"/><text x="336" y="704.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+</g></g>
+<text x="220.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Messergebnis</text>
+<g transform="translate(456,64)">
+<rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
+<clipPath id="clip456"><rect x="0" y="0" width="360" height="740" rx="22"/></clipPath>
+<g clip-path="url(#clip456)">
+<rect x="0" y="0" width="360" height="740" rx="0" fill="#FFFFFF"/>
+<text x="16" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1C1B1F" font-weight="600" text-anchor="start">9:41</text>
+<text x="344" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10" fill="#1C1B1F" font-weight="400" text-anchor="end">▮▮▮</text>
+<line x1="0" y1="80" x2="360" y2="80" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="59" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" fill="#5B3FA8" font-weight="400" text-anchor="start">‹</text>
+<text x="34" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="400" text-anchor="start">Hören</text>
+<text x="180.0" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="17" fill="#1C1B1F" font-weight="600" text-anchor="middle">Messergebnis</text>
+<text x="180.0" y="164" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="64" fill="#1C1B1F" font-weight="700" text-anchor="middle">174</text>
+<text x="180.0" y="192" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="600" text-anchor="middle">BPM</text>
+<text x="180.0" y="220" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="middle">3/4-Takt · Sicherheit 64 %</text>
+<rect x="16" y="240" width="328" height="60" rx="8" fill="#F4F2F7"/>
+<rect x="16" y="240" width="4" height="60" rx="2" fill="#5B3FA8"/>
+<text x="32" y="265" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="600" text-anchor="start">Evtl. doppeltes/halbes Tempo</text>
+<text x="32" y="286" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5F5B66" font-weight="400" text-anchor="start">Bei 87 BPM passt Langsamer Walzer.</text>
+<circle cx="336" cy="270" r="10" fill="#C2410C"/><text x="336" y="274.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="16" y="334" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#5F5B66" font-weight="700" text-anchor="start">PASSENDE TÄNZE</text>
+<text x="16" y="368" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="600" text-anchor="start">Wiener Walzer</text>
+<text x="344" y="368" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="end">88 %</text>
+<rect x="16" y="380" width="328" height="8" rx="4" fill="#E3DEEE"/>
+<rect x="16" y="380" width="288.64" height="8" rx="4" fill="#5B3FA8"/>
+<text x="16" y="420" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="600" text-anchor="start">Langsamer Walzer</text>
+<text x="344" y="420" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="end">61 %</text>
+<rect x="16" y="432" width="328" height="8" rx="4" fill="#E3DEEE"/>
+<rect x="16" y="432" width="200.08" height="8" rx="4" fill="#5B3FA8"/>
+<text x="16" y="472" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="600" text-anchor="start">Quickstep</text>
+<text x="344" y="472" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="end">15 %</text>
+<rect x="16" y="484" width="328" height="8" rx="4" fill="#E3DEEE"/>
+<rect x="16" y="484" width="49.2" height="8" rx="4" fill="#5B3FA8"/>
+<rect x="16" y="676" width="328" height="48" rx="8" fill="#5B3FA8"/>
+<text x="180.0" y="705.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Lied zuordnen</text>
+<rect x="16" y="616" width="328" height="48" rx="8" fill="none" stroke="#5B3FA8" stroke-width="1.5"/>
+<text x="180.0" y="646" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="600" text-anchor="middle">Tempo per Tippen korrigieren</text>
+</g></g>
+<text x="636.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Oktav-Hinweis</text>
+<g transform="translate(872,64)">
+<rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
+<clipPath id="clip872"><rect x="0" y="0" width="360" height="740" rx="22"/></clipPath>
+<g clip-path="url(#clip872)">
+<rect x="0" y="0" width="360" height="740" rx="0" fill="#FFFFFF"/>
+<text x="16" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1C1B1F" font-weight="600" text-anchor="start">9:41</text>
+<text x="344" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10" fill="#1C1B1F" font-weight="400" text-anchor="end">▮▮▮</text>
+<line x1="0" y1="80" x2="360" y2="80" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="59" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" fill="#5B3FA8" font-weight="400" text-anchor="start">‹</text>
+<text x="34" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="400" text-anchor="start">Hören</text>
+<text x="180.0" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="17" fill="#1C1B1F" font-weight="600" text-anchor="middle">Messergebnis</text>
+<text x="180.0" y="164" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="64" fill="#1C1B1F" font-weight="700" text-anchor="middle">232</text>
+<text x="180.0" y="192" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="600" text-anchor="middle">BPM</text>
+<text x="180.0" y="220" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="middle">Takt unbekannt · Sicherheit 40 %</text>
+<text x="180.0" y="310" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" fill="#1C1B1F" font-weight="600" text-anchor="middle">Kein passender Tanz</text>
+<text x="180.0" y="340" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="middle">Korrigiere das Tempo per Tippen</text>
+<text x="180.0" y="362" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="middle">oder miss noch einmal.</text>
+<rect x="16" y="676" width="328" height="48" rx="8" fill="#5B3FA8"/>
+<text x="180.0" y="705.76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="middle">Lied zuordnen</text>
+<rect x="16" y="616" width="328" height="48" rx="8" fill="none" stroke="#5B3FA8" stroke-width="1.5"/>
+<text x="180.0" y="646" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="600" text-anchor="middle">Tempo per Tippen korrigieren</text>
+<circle cx="336" cy="280" r="10" fill="#C2410C"/><text x="336" y="284.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+</g></g>
+<text x="1052.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Kein Tanz passt</text>
+</svg>

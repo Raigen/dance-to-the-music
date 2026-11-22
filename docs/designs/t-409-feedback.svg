@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="856" height="844" viewBox="0 0 856 844" role="img" aria-label="T-409 Feedback component wireframes">
+<title>T-409 Feedback component wireframes</title>
+<rect x="0" y="0" width="856" height="844" rx="0" fill="#FAFAFC"/>
+<g transform="translate(40,64)">
+<rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
+<clipPath id="clip40"><rect x="0" y="0" width="360" height="740" rx="22"/></clipPath>
+<g clip-path="url(#clip40)">
+<rect x="0" y="0" width="360" height="740" rx="0" fill="#FFFFFF"/>
+<text x="16" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1C1B1F" font-weight="600" text-anchor="start">9:41</text>
+<text x="344" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10" fill="#1C1B1F" font-weight="400" text-anchor="end">▮▮▮</text>
+<line x1="0" y1="80" x2="360" y2="80" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="59" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" fill="#5B3FA8" font-weight="400" text-anchor="start">‹</text>
+<text x="34" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="400" text-anchor="start">Suchen</text>
+<text x="180.0" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="17" fill="#1C1B1F" font-weight="600" text-anchor="middle">Lied</text>
+<text x="16" y="122" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" fill="#1C1B1F" font-weight="700" text-anchor="start">Demo: Sommerwalzer</text>
+<text x="16" y="148" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="start">Demo-Orchester</text>
+<text x="16" y="186" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5F5B66" font-weight="400" text-anchor="start" font-style="italic">… Empfehlung und Tempo (T-406) …</text>
+<line x1="16" y1="208" x2="344" y2="208" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="244" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" fill="#1C1B1F" font-weight="600" text-anchor="start">Passt das?</text>
+<text x="16" y="266" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5F5B66" font-weight="400" text-anchor="start">Tippe auf den Daumen, wenn der Tanz passt.</text>
+<circle cx="336" cy="238" r="10" fill="#C2410C"/><text x="336" y="242.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<rect x="16" y="284" width="328" height="60" rx="8" fill="#F4F2F7"/>
+<text x="28" y="310" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="600" text-anchor="start">Langsamer Walzer</text>
+<text x="28" y="330" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5B3FA8" font-weight="600" text-anchor="start">Deine Stimme · 6 Stimmen</text>
+<circle cx="308" cy="314" r="22" fill="#5B3FA8" stroke="#5B3FA8" stroke-width="1.5"/>
+<path d="M 300 313 h 4 v 10 h -4 z M 306 313 l 4 -9 c 2 0 3 1 3 3 l -1 4 h 6 c 2 0 3 2 2 4 l -3 7 c -1 1 -2 1 -3 1 h -8 z" fill="#FFFFFF"/>
+<circle cx="270" cy="296" r="10" fill="#C2410C"/><text x="270" y="300.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="28" y="378" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="600" text-anchor="start">Wiener Walzer</text>
+<text x="28" y="398" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5F5B66" font-weight="400" text-anchor="start">1 Stimme</text>
+<circle cx="308" cy="382" r="22" fill="#FFFFFF" stroke="#5B3FA8" stroke-width="1.5"/>
+<path d="M 300 381 h 4 v 10 h -4 z M 306 381 l 4 -9 c 2 0 3 1 3 3 l -1 4 h 6 c 2 0 3 2 2 4 l -3 7 c -1 1 -2 1 -3 1 h -8 z" fill="#5B3FA8"/>
+<text x="28" y="446" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="600" text-anchor="start">Slowfox</text>
+<text x="28" y="466" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5F5B66" font-weight="400" text-anchor="start">Noch keine Stimme</text>
+<circle cx="308" cy="450" r="22" fill="#FFFFFF" stroke="#5B3FA8" stroke-width="1.5"/>
+<path d="M 300 449 h 4 v 10 h -4 z M 306 449 l 4 -9 c 2 0 3 1 3 3 l -1 4 h 6 c 2 0 3 2 2 4 l -3 7 c -1 1 -2 1 -3 1 h -8 z" fill="#5B3FA8"/>
+<rect x="16" y="492" width="328" height="48" rx="8" fill="none" stroke="#5B3FA8" stroke-width="1.5"/>
+<text x="180.0" y="522" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="600" text-anchor="middle">Anderer Tanz …</text>
+<circle cx="336" cy="516" r="10" fill="#C2410C"/><text x="336" y="520.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<rect x="16" y="552" width="328" height="44" rx="8" fill="#F4F2F7"/>
+<text x="28" y="579" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#1C1B1F" font-weight="400" text-anchor="start">Du hast für diesen Tanz schon abgestimmt.</text>
+<circle cx="336" cy="574" r="10" fill="#C2410C"/><text x="336" y="578.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+</g></g>
+<text x="220.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Feedback im Ergebnis</text>
+<g transform="translate(456,64)">
+<rect x="-6" y="-6" width="372" height="752" rx="28" fill="#2B2930"/>
+<clipPath id="clip456"><rect x="0" y="0" width="360" height="740" rx="22"/></clipPath>
+<g clip-path="url(#clip456)">
+<rect x="0" y="0" width="360" height="740" rx="0" fill="#FFFFFF"/>
+<text x="16" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1C1B1F" font-weight="600" text-anchor="start">9:41</text>
+<text x="344" y="17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10" fill="#1C1B1F" font-weight="400" text-anchor="end">▮▮▮</text>
+<line x1="0" y1="80" x2="360" y2="80" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="59" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" fill="#5B3FA8" font-weight="400" text-anchor="start">‹</text>
+<text x="34" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="400" text-anchor="start">Suchen</text>
+<text x="180.0" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="17" fill="#1C1B1F" font-weight="600" text-anchor="middle">Lied</text>
+<text x="16" y="122" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" fill="#1C1B1F" font-weight="700" text-anchor="start">Demo: Sommerwalzer</text>
+<text x="16" y="148" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5F5B66" font-weight="400" text-anchor="start">Demo-Orchester</text>
+<rect x="0" y="0" width="360" height="740" rx="0" fill="#1C1B1F" opacity="0.45"/>
+<rect x="0" y="150" width="360" height="614" rx="20" fill="#FFFFFF"/>
+<rect x="160.0" y="158" width="40" height="4" rx="2" fill="#E3DEEE"/>
+<text x="16" y="196" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" fill="#1C1B1F" font-weight="600" text-anchor="start">Welcher Tanz passt?</text>
+<text x="344" y="196" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#5B3FA8" font-weight="500" text-anchor="end">Schließen</text>
+<circle cx="336" cy="170" r="10" fill="#C2410C"/><text x="336" y="174.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<rect x="0" y="214" width="360" height="32" rx="0" fill="#F4F2F7"/>
+<text x="16" y="235" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#5F5B66" font-weight="700" text-anchor="start">STANDARD</text>
+<text x="16" y="277" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="600" text-anchor="start">Langsamer Walzer</text>
+<line x1="16" y1="294" x2="360" y2="294" stroke="#E3DEEE" stroke-width="1"/>
+<text x="344" y="277" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#5B3FA8" font-weight="600" text-anchor="end">✓ Deine Stimme</text>
+<text x="16" y="325" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Wiener Walzer</text>
+<line x1="16" y1="342" x2="360" y2="342" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="373" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Tango</text>
+<line x1="16" y1="390" x2="360" y2="390" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="421" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Slowfox</text>
+<line x1="16" y1="438" x2="360" y2="438" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="469" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Quickstep</text>
+<line x1="16" y1="486" x2="360" y2="486" stroke="#E3DEEE" stroke-width="1"/>
+<rect x="0" y="486" width="360" height="32" rx="0" fill="#F4F2F7"/>
+<text x="16" y="507" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#5F5B66" font-weight="700" text-anchor="start">LATEIN</text>
+<text x="16" y="549" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Samba</text>
+<line x1="16" y1="566" x2="360" y2="566" stroke="#E3DEEE" stroke-width="1"/>
+<text x="16" y="597" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" fill="#1C1B1F" font-weight="400" text-anchor="start">Cha-Cha-Cha</text>
+<line x1="16" y1="614" x2="360" y2="614" stroke="#E3DEEE" stroke-width="1"/>
+</g></g>
+<text x="636.0" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#1C1B1F" font-weight="600" text-anchor="middle">Picker „Anderer Tanz …“</text>
+</svg>

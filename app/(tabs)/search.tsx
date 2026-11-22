@@ -1,5 +1,6 @@
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import debounce from 'lodash/debounce';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -47,15 +48,6 @@ function parseMeasurement(params: Record<string, string | string[] | undefined>)
   return measurement;
 }
 
-function useDebouncedValue<T>(value: T, delayMs: number): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(timer);
-  }, [value, delayMs]);
-  return debounced;
-}
-
 function hitCountLabel(count: number) {
   return `${count} Treffer`;
 }
@@ -64,7 +56,17 @@ export default function SearchScreen() {
   const router = useRouter();
   const measurement = parseMeasurement(useLocalSearchParams());
   const [text, setText] = useState('');
-  const query = useDebouncedValue(text, SEARCH_DEBOUNCE_MS).trim();
+  const [query, setQuery] = useState('');
+  const updateQuery = useMemo(
+    () => debounce((value: string) => setQuery(value.trim()), SEARCH_DEBOUNCE_MS),
+    [],
+  );
+  useEffect(() => () => updateQuery.cancel(), [updateQuery]);
+
+  const changeText = (value: string) => {
+    setText(value);
+    updateQuery(value);
+  };
   const search = useRecordingSearch(query);
 
   // Below two characters there is nothing to search, also while the debounce runs.
@@ -148,7 +150,7 @@ export default function SearchScreen() {
           </Text>
         </View>
       )}
-      <SearchField value={text} onChangeText={setText} />
+      <SearchField value={text} onChangeText={changeText} />
       {content}
     </Screen>
   );

@@ -1,5 +1,5 @@
 import { PostgrestError } from '@supabase/supabase-js';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
@@ -13,6 +13,11 @@ jest.mock('@/lib/supabase', () => ({
 }));
 
 const from = supabase.from as unknown as jest.Mock;
+
+// query-core batches observer updates on a `setTimeout(0)`, which fires after
+// `act` has ended (React warns, and Jest sees a pending timer). Flush them
+// synchronously so every update lands inside `act`.
+notifyManager.setScheduler((callback) => callback());
 
 const RECORDING_ID = '0b9a4c1e-5f7d-4e8a-9c2b-1d3e5f7a9b0c';
 

@@ -101,6 +101,8 @@ export function useSubmitMeasurement() {
  * Casts a vote. The recording's dance scores are refreshed whether or not it
  * worked: after a failure (e.g. `AlreadyVotedError`) the cached scores may be
  * the ones that are out of date, and an optimistic update needs the real state.
+ * The mutation stays pending until that refetch is done, so a button tied to
+ * `isPending` doesn't flip back before the fresh scores are there.
  */
 export function useSubmitVote() {
   const queryClient = useQueryClient();

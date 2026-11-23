@@ -6,6 +6,7 @@ import { join } from 'path';
 import { DANCES, type Dance } from './dances';
 
 const SEED_PATH = join(__dirname, '../../supabase/seed.sql');
+const SEED_SQL = readFileSync(SEED_PATH, 'utf8');
 
 const COLUMNS = [
   'slug',
@@ -16,7 +17,7 @@ const COLUMNS = [
   'tpm_min',
   'tpm_max',
   'tempo_source',
-].join(', ');
+];
 
 const TEXT = String.raw`'([^']*)'`;
 const NUMBER_OR_NULL = String.raw`(null|\d+(?:\.\d+)?)`;
@@ -38,7 +39,7 @@ function parseSeedDances(sql: string): Dance[] {
     throw new Error('seed.sql has no "insert into public.dances ... on conflict" statement');
 
   const [, columns, values] = statement;
-  if (columns.replace(/\s+/g, ' ').trim() !== COLUMNS) {
+  if (columns.replace(/\s+/g, ' ').trim() !== COLUMNS.join(', ')) {
     throw new Error(`Unexpected column list: ${columns}`);
   }
 
@@ -57,9 +58,22 @@ function parseSeedDances(sql: string): Dance[] {
   }));
 }
 
+/** Returns the `on conflict (slug) do update set` assignments, e.g. `name_de = excluded.name_de`. */
+function parseUpsertAssignments(sql: string): string[] {
+  const clause = /on conflict \(slug\) do update set([^;]*);/i.exec(sql);
+  if (!clause) throw new Error('seed.sql has no "on conflict (slug) do update set ..." clause');
+  return clause[1].split(',').map((assignment) => assignment.replace(/\s+/g, ' ').trim());
+}
+
 describe('supabase/seed.sql dances', () => {
   it('matches the DANCES constant row for row', () => {
-    const sql = readFileSync(SEED_PATH, 'utf8');
-    expect(parseSeedDances(sql)).toEqual(DANCES);
+    expect(parseSeedDances(SEED_SQL)).toEqual(DANCES);
+  });
+
+  it('updates every non-key column when re-seeded', () => {
+    const expected = COLUMNS.filter((column) => column !== 'slug').map(
+      (column) => `${column} = excluded.${column}`,
+    );
+    expect(parseUpsertAssignments(SEED_SQL)).toEqual(expected);
   });
 });

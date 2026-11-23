@@ -1,5 +1,5 @@
 begin;
-select plan(22);
+select plan(29);
 
 select has_function('public', 'search_recordings', array['text', 'integer'], 'search_recordings exists');
 select has_function(
@@ -144,6 +144,48 @@ select is(
   public.upsert_recording('Mondschein Walzer', 'Andere Band', 'DEAB12600002'),
   '00000000-0000-0000-0000-0000000000f2'::uuid,
   'a new ISRC matches an existing recording without an ISRC by title and artist'
+);
+
+select is(
+  (select isrc from public.recordings where id = '00000000-0000-0000-0000-0000000000f2'),
+  null,
+  'a title/artist match does not add the given ISRC to the existing row'
+);
+
+select is(
+  public.upsert_recording('Irgendwas', 'Irgendwer', ' deab12600001 '),
+  '00000000-0000-0000-0000-0000000000f1'::uuid,
+  'the ISRC is trimmed and upper-cased before matching'
+);
+
+select throws_ok(
+  $$select public.upsert_recording('   ', 'Testband')$$,
+  '22023', 'title and artist must not be blank',
+  'a blank title is rejected'
+);
+
+select throws_ok(
+  $$select public.upsert_recording('Testlied', null)$$,
+  '22023', 'title and artist must not be blank',
+  'a missing artist is rejected'
+);
+
+select throws_ok(
+  $$select public.upsert_recording(repeat('a', 201), 'Testband')$$,
+  '22023', 'title and artist must be at most 200 characters',
+  'a title over 200 characters is rejected'
+);
+
+select throws_ok(
+  $$select public.upsert_recording('Testlied', 'Testband', null, repeat('a', 101))$$,
+  '22023', 'version label must be at most 100 characters',
+  'a version label over 100 characters is rejected'
+);
+
+select throws_ok(
+  $$select public.upsert_recording('Testlied', 'Testband', 'DE-AB1-26-00001')$$,
+  '23514', null,
+  'a malformed ISRC is rejected'
 );
 
 select * from finish();

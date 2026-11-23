@@ -3,21 +3,12 @@
 -- authenticated users read all recordings and insert rows they created.
 -- search_path is empty, so every object is schema-qualified.
 
--- Upper bounds for search_recordings (#102): a client cannot ask for an
--- unbounded number of rows or send a huge trigram query.
-create function public.search_limits(out max_results int, out max_query_length int)
-language sql
-immutable
-set search_path = ''
-as $$
-  select 50, 100;
-$$;
-
 -- Fuzzy search over "title artist". A recording matches when some part of it
 -- is similar to the whole query (word similarity), which tolerates typos
 -- ("mondschein walzr") and partial input. Best match first.
--- `q` is trimmed and cut to max_query_length; a blank query finds nothing.
--- `max` is clamped to 1..max_results.
+-- Limits (#102), so a client cannot ask for unbounded rows or send a huge
+-- trigram query: `q` is trimmed and cut to 100 characters, `max` is clamped
+-- to 1..50. A blank query finds nothing.
 create function public.search_recordings(q text, max int default 20)
 returns setof public.recordings
 language sql
@@ -28,9 +19,8 @@ set pg_trgm.word_similarity_threshold = 0.5
 as $$
   with params as (
     select
-      lower(left(btrim(q), l.max_query_length)) as query,
-      least(greatest(coalesce(max, 20), 1), l.max_results) as row_limit
-    from public.search_limits() l
+      lower(left(btrim(q), 100)) as query,
+      least(greatest(coalesce(max, 20), 1), 50) as row_limit
   )
   select r.*
   from public.recordings r, params p
@@ -51,7 +41,12 @@ $$;
 --      (null equals null) whose ISRC is unknown or equal, so two recordings
 --      with different ISRCs are never merged;
 --   3. otherwise a new recording, created by the caller.
--- Title, artist and version label are trimmed; a blank version label is null.
+-- Input (#102): title, artist and version label are trimmed, a blank version
+-- label is null and the ISRC is upper-cased. A blank title or artist, a title
+-- or artist over 200 characters or a version label over 100 characters raises
+-- invalid_parameter_value (22023). A malformed ISRC fails the table's CHECK.
+-- A title/artist match does not add the given ISRC to the existing row
+-- (updates are not allowed, T-208).
 create function public.upsert_recording(
   p_title text,
   p_artist text,
@@ -67,10 +62,20 @@ as $$
 declare
   v_title text := btrim(p_title);
   v_artist text := btrim(p_artist);
-  v_isrc text := nullif(btrim(p_isrc), '');
+  v_isrc text := upper(nullif(btrim(p_isrc), ''));
   v_version_label text := nullif(btrim(p_version_label), '');
   v_id uuid;
 begin
+  if coalesce(v_title, '') = '' or coalesce(v_artist, '') = '' then
+    raise exception 'title and artist must not be blank' using errcode = '22023';
+  end if;
+  if char_length(v_title) > 200 or char_length(v_artist) > 200 then
+    raise exception 'title and artist must be at most 200 characters' using errcode = '22023';
+  end if;
+  if char_length(v_version_label) > 100 then
+    raise exception 'version label must be at most 100 characters' using errcode = '22023';
+  end if;
+
   if v_isrc is not null then
     select id into v_id from public.recordings where isrc = v_isrc;
     if found then
@@ -96,6 +101,9 @@ begin
     returning id into v_id;
   exception when unique_violation then
     -- Another caller created the same ISRC concurrently: use that row.
+    -- Without an ISRC there is no unique key, so two concurrent calls with
+    -- the same title, artist and version can still create two rows. The
+    -- ticket accepts this; duplicates can be merged later.
     select id into v_id from public.recordings where isrc = v_isrc;
   end;
 

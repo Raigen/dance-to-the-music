@@ -75,7 +75,8 @@ Android builds use [EAS Build](https://docs.expo.dev/build/introduction/). `eas-
 The workflow `.eas/workflows/build-android.yml` is started manually and takes the profile as input (default `preview`):
 
 ```bash
-npx eas-cli workflow:run .eas/workflows/build-android.yml
+npx eas-cli workflow:run .eas/workflows/build-android.yml                      # preview
+npx eas-cli workflow:run .eas/workflows/build-android.yml -F profile=development
 ```
 
 The first build needs an Android keystore. EAS can only generate it interactively, so create it once with `npx eas-cli credentials --platform android` (or one interactive `npx eas-cli build --platform android --profile preview`) before using the workflow.
@@ -96,19 +97,18 @@ Then run one of the `build:android:*:local` scripts. The output lands in `builds
 ### Install on a phone with adb
 
 1. On the phone: enable Developer options (tap "Build number" seven times) and turn on **USB debugging**.
-2. Install the Android platform tools on Windows (or via Android Studio) so `adb` is on the `PATH`, connect the phone by USB and accept the debugging prompt on the phone.
-3. Check the connection and install the APK:
+2. Install the Android platform tools on **Windows** (or via Android Studio) so `adb` is on the `PATH`, connect the phone by USB and accept the debugging prompt on the phone. Run `adb` from PowerShell, not from WSL: WSL2 does not see USB devices without extra tooling (`usbipd`).
+3. Get the APK onto Windows. For a WSL build, copy it out of WSL, for example `cp builds/preview.apk /mnt/c/Users/<you>/Downloads/` (inside WSL). For a cloud build, download the APK from the build page. (`npx eas-cli build:run --platform android --latest` downloads and installs the latest build too, but it targets emulators.)
+4. Check the connection and install it (PowerShell):
 
-```bash
-adb devices                       # the phone must show up as "device"
-adb install -r builds/preview.apk # -r replaces an installed version
+```powershell
+adb devices                                          # the phone must show up as "device"
+adb install -r $env:USERPROFILE\Downloads\preview.apk  # -r replaces an installed version
 ```
-
-For a WSL build, the file is reachable from Windows under `\\wsl$\<distro>\<path to repo>\builds\`. For a cloud build, download the APK from the build page first. (`npx eas-cli build:run --platform android --latest` downloads and installs the latest build too, but it targets emulators.)
 
 A development build then needs the dev server: run `npm start` on the PC and open the project from the dev launcher (same Wi-Fi, or `adb reverse tcp:8081 tcp:8081` over USB).
 
-Installing a build signed with a different key (for example a local build over a cloud build) fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; uninstall the app first (`adb uninstall de.falkentavio.dancetothemusic`).
+Cloud and local EAS builds share the keystore stored on EAS, so they can replace each other. Installing a build signed with a different key (for example a debug build from `npx expo run:android`) fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; uninstall the app first (`adb uninstall de.falkentavio.dancetothemusic`).
 
 ## Folder structure
 

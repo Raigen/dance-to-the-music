@@ -8,11 +8,13 @@
     "scheme": "dancetothemusic",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "de.falkentavio.dancetothemusic",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Die Tanz-App nutzt das Mikrofon, um Tempo und Takt eines Liedes zu erkennen. Die Aufnahme wird nur auf deinem Gerät analysiert und nicht gespeichert."
       }
     },
     "android": {
+      "package": "de.falkentavio.dancetothemusic",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

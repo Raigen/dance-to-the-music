@@ -1,6 +1,6 @@
 import { PostgrestError } from '@supabase/supabase-js';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { supabase } from '@/lib/supabase';
@@ -67,9 +67,11 @@ function createWrapper() {
 
 async function renderRecommendation(recordingId = RECORDING_ID) {
   const { client, wrapper } = createWrapper();
-  const { result } = await renderHook(() => useRecommendation(recordingId), { wrapper });
+  const { result, rerender } = await renderHook(() => useRecommendation(recordingId), {
+    wrapper,
+  });
   await waitFor(() => expect(result.current.isPending).toBe(false));
-  return { client, result };
+  return { client, result, rerender };
 }
 
 function slugs(candidates: readonly { slug: string }[] | undefined) {
@@ -190,5 +192,41 @@ describe('useRecommendation', () => {
     const { result } = await renderRecommendation();
 
     expect(result.current.isError).toBe(true);
+  });
+
+  it('refetches votes and tempo and updates the recommendation', async () => {
+    mockViews({ scores: ok([]), tempo: ok(null) });
+    const { result } = await renderRecommendation();
+    const { eq } = mockViews({
+      scores: ok([]),
+      tempo: ok({ median_bpm: 87, meter: 'triple', measurement_count: 1 }),
+    });
+
+    await act(() => result.current.refetch());
+
+    expect(eq).toHaveBeenCalledWith('recording_dance_scores', 'recording_id', RECORDING_ID);
+    expect(eq).toHaveBeenCalledWith('recording_tempo_summary', 'recording_id', RECORDING_ID);
+    await waitFor(() => expect(result.current.data?.source).toBe('measurement'));
+  });
+
+  it('keeps the last recommendation when a refetch fails', async () => {
+    mockViews({ scores: ok([scoreRow('jive', 3, 1, true)]), tempo: ok(null) });
+    const { result } = await renderRecommendation();
+    mockViews({ scores: dbError('offline'), tempo: ok(null) });
+
+    await act(() => result.current.refetch());
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(slugs(result.current.data?.candidates)).toEqual(['jive']);
+  });
+
+  it('returns the same result object across renders without changes', async () => {
+    mockViews({ scores: ok([]), tempo: ok(null) });
+    const { result, rerender } = await renderRecommendation();
+    const first = result.current;
+
+    await rerender({});
+
+    expect(result.current).toBe(first);
   });
 });

@@ -1,4 +1,5 @@
-import { useQueries, type UseQueryResult } from '@tanstack/react-query';
+import { useQueries, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
+import { useCallback, useMemo } from 'react';
 import { z } from 'zod';
 
 import { DANCES, type Dance, type Meter } from '@/domain/dances';
@@ -102,14 +103,14 @@ export interface RecommendationResult {
   readonly isError: boolean;
   /** The first error of the two queries. */
   readonly error: Error | null;
-  /** Refetches both votes and tempo. */
+  /** Refetches both votes and tempo. Stable across renders of the same recording. */
   readonly refetch: () => Promise<unknown>;
 }
 
 function combineResults([scores, tempo]: [
   UseQueryResult<DbDanceScore[]>,
   UseQueryResult<TempoSummary | null>,
-]): RecommendationResult {
+]): Omit<RecommendationResult, 'refetch'> {
   return {
     data:
       scores.data !== undefined && tempo.data !== undefined
@@ -118,7 +119,6 @@ function combineResults([scores, tempo]: [
     isPending: scores.isPending || tempo.isPending,
     isError: scores.isError || tempo.isError,
     error: scores.error ?? tempo.error,
-    refetch: () => Promise.all([scores.refetch(), tempo.refetch()]),
   };
 }
 
@@ -129,7 +129,24 @@ function combineResults([scores, tempo]: [
  * invalidate the part it changed.
  */
 export function useRecommendation(recordingId: string): RecommendationResult {
-  return useQueries({
+  const queryClient = useQueryClient();
+  // `combine` keeps its result stable while the queries are unchanged; a
+  // refetch closure built inside it would be new on every call.
+  const refetch = useCallback(
+    () =>
+      Promise.all([
+        queryClient.refetchQueries({
+          queryKey: queryKeys.recordings.scores(recordingId),
+          exact: true,
+        }),
+        queryClient.refetchQueries({
+          queryKey: queryKeys.recordings.tempo(recordingId),
+          exact: true,
+        }),
+      ]),
+    [queryClient, recordingId],
+  );
+  const combined = useQueries({
     queries: [
       {
         queryKey: queryKeys.recordings.scores(recordingId),
@@ -142,4 +159,5 @@ export function useRecommendation(recordingId: string): RecommendationResult {
     ],
     combine: combineResults,
   });
+  return useMemo(() => ({ ...combined, refetch }), [combined, refetch]);
 }

@@ -30,14 +30,19 @@ export interface Recommendation {
 
 type Weights = Map<string, number>;
 
-/** Scales the weights so they sum to 1, keeping insertion order for ties. */
-function normalize(weights: Weights): Weights {
+/**
+ * Adds up the weight per dance (repeated slugs count together), drops dances without weight
+ * and scales the rest to sum to 1, keeping first-seen order for ties.
+ */
+function normalize(entries: Iterable<[string, number]>): Weights {
+  const weights: Weights = new Map();
+  for (const [slug, weight] of entries) weights.set(slug, (weights.get(slug) ?? 0) + weight);
+  for (const [slug, weight] of weights) if (weight <= 0) weights.delete(slug);
   const total = [...weights.values()].reduce((sum, weight) => sum + weight, 0);
-  if (total <= 0) return new Map();
   return new Map([...weights].map(([slug, weight]) => [slug, weight / total]));
 }
 
-function toCandidates(weights: Weights): Recommendation['candidates'] {
+function toCandidates(weights: Iterable<[string, number]>): Recommendation['candidates'] {
   return [...normalize(weights)]
     .map(([slug, confidence]) => ({ slug, confidence }))
     .sort((a, b) => b.confidence - a.confidence);
@@ -51,8 +56,8 @@ export function mergeRecommendation(
   db: DbDanceScore[],
   measured: DanceCandidate[] | null,
 ): Recommendation {
-  const shares = normalize(new Map(db.map((score) => [score.slug, score.share])));
-  const scores = normalize(new Map((measured ?? []).map((c) => [c.slug, c.score])));
+  const shares = normalize(db.map((score) => [score.slug, score.share]));
+  const scores = normalize((measured ?? []).map((c) => [c.slug, c.score]));
 
   if (db.some((score) => score.verified) || scores.size === 0) {
     return { source: 'database', candidates: toCandidates(shares) };
@@ -61,8 +66,9 @@ export function mergeRecommendation(
     return { source: 'measurement', candidates: toCandidates(scores) };
   }
 
-  const combined: Weights = new Map();
-  for (const [slug, share] of shares) combined.set(slug, 0.5 * share);
-  for (const [slug, score] of scores) combined.set(slug, (combined.get(slug) ?? 0) + 0.5 * score);
+  const combined = [...shares, ...scores].map(([slug, weight]): [string, number] => [
+    slug,
+    0.5 * weight,
+  ]);
   return { source: 'combined', candidates: toCandidates(combined) };
 }

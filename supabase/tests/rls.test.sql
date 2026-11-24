@@ -1,6 +1,12 @@
 begin;
 select plan(37);
 
+-- Start from empty tables: the counts below must not see the seed's demo data
+-- (T-211). Deleting recordings also deletes their votes (on delete cascade).
+-- Rolled back with the rest of the test.
+delete from public.measurements;
+delete from public.recordings;
+
 -- Fixtures, created as the table owner before switching roles.
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000000a'),

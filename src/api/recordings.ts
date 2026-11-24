@@ -54,9 +54,29 @@ function optionalText() {
     .transform((value) => value?.trim() || null);
 }
 
+/**
+ * Length limits of a recording, the same as the table's CHECK constraints and
+ * `upsert_recording` (#102). zod counts UTF-16 units, Postgres characters, so
+ * the app is at most stricter than the database (only for e.g. emoji).
+ */
+export const TITLE_MAX_LENGTH = 200;
+export const ARTIST_MAX_LENGTH = 200;
+export const VERSION_LABEL_MAX_LENGTH = 100;
+
 export const recordingInputSchema = z.object({
-  title: z.string().trim().min(1, 'Bitte gib einen Titel ein.'),
-  artist: z.string().trim().min(1, 'Bitte gib einen Interpreten ein.'),
+  title: z
+    .string()
+    .trim()
+    .min(1, 'Bitte gib einen Titel ein.')
+    .max(TITLE_MAX_LENGTH, `Der Titel darf höchstens ${TITLE_MAX_LENGTH} Zeichen lang sein.`),
+  artist: z
+    .string()
+    .trim()
+    .min(1, 'Bitte gib einen Interpreten ein.')
+    .max(
+      ARTIST_MAX_LENGTH,
+      `Der Interpret darf höchstens ${ARTIST_MAX_LENGTH} Zeichen lang sein.`,
+    ),
   isrc: optionalText()
     .transform((value) => value?.toUpperCase() ?? null)
     .pipe(
@@ -68,7 +88,15 @@ export const recordingInputSchema = z.object({
         )
         .nullable(),
     ),
-  versionLabel: optionalText(),
+  versionLabel: optionalText().pipe(
+    z
+      .string()
+      .max(
+        VERSION_LABEL_MAX_LENGTH,
+        `Die Version darf höchstens ${VERSION_LABEL_MAX_LENGTH} Zeichen lang sein.`,
+      )
+      .nullable(),
+  ),
 });
 
 /** What a caller passes to create or find a recording. */

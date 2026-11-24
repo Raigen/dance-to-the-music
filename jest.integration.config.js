@@ -8,6 +8,7 @@ module.exports = {
   roots: ['<rootDir>/src/api/__integration__'],
   testMatch: ['**/*.test.ts'],
   globalSetup: '<rootDir>/src/api/__integration__/globalSetup.ts',
+  globalTeardown: '<rootDir>/src/api/__integration__/globalTeardown.ts',
   setupFilesAfterEnv: ['<rootDir>/src/api/__integration__/setup.ts'],
   // Real network calls; a cold local stack can take a moment to answer.
   testTimeout: 15000,

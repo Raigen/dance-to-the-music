@@ -116,6 +116,18 @@ describe('NewRecordingScreen', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
+  it('rejects a title over 200 characters', async () => {
+    await renderNewRecording();
+    await fillRequired();
+    await fireEvent.changeText(field('Titel'), 'a'.repeat(201));
+
+    await save();
+
+    expect(screen.getByText('Der Titel darf höchstens 200 Zeichen lang sein.')).toBeOnTheScreen();
+    expect(focusedLabels()).toEqual(['Titel']);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it('clears a field error as soon as the input becomes valid', async () => {
     await renderNewRecording();
     await save();

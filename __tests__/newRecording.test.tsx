@@ -239,6 +239,17 @@ describe('NewRecordingScreen', () => {
       expect(from).not.toHaveBeenCalled();
     });
 
+    it('sends nothing for an invalid BPM', async () => {
+      rpc.mockResolvedValue({ data: RECORDING_ID, error: null });
+      await renderNewRecording('/recording/new?measurementBpm=abc&meter=duple');
+      await fillRequired();
+
+      await save();
+
+      expect(await screen.findByText('Lied-Detail')).toBeOnTheScreen();
+      expect(from).not.toHaveBeenCalled();
+    });
+
     it('sends nothing when saving the song fails', async () => {
       rpc.mockResolvedValue({ data: null, error: dbError() });
       await renderNewRecording(MEASURED_URL);
@@ -270,7 +281,9 @@ describe('NewRecordingScreen', () => {
 
         expect(router.getPathname()).toBe('/recording/new');
         expect(field('Titel')).toHaveProp('editable', false);
+        expect(field('Titel')).toBeDisabled();
         expect(screen.queryByRole('button', { name: 'Speichern' })).not.toBeOnTheScreen();
+        expect(announce).toHaveBeenCalledWith(FAILED);
       });
 
       it('retries only the measurement, then opens the song', async () => {
@@ -282,6 +295,21 @@ describe('NewRecordingScreen', () => {
         expect(router.getPathname()).toBe(`/recording/${RECORDING_ID}`);
         expect(rpc).toHaveBeenCalledTimes(1);
         expect(insert).toHaveBeenCalledTimes(2);
+        expect(insert).toHaveBeenLastCalledWith(
+          expect.objectContaining({ recording_id: RECORDING_ID, bpm: 87, meter: 'triple' }),
+        );
+      });
+
+      it('stays locked when the retry fails too', async () => {
+        const router = await saveWithFailingMeasurement();
+        insert.mockResolvedValueOnce({ error: dbError() });
+
+        await fireEvent.press(screen.getByRole('button', { name: 'Erneut versuchen' }));
+
+        await waitFor(() => expect(insert).toHaveBeenCalledTimes(2));
+        expect(await screen.findByRole('button', { name: 'Erneut versuchen' })).toBeEnabled();
+        expect(screen.getByText(FAILED)).toBeOnTheScreen();
+        expect(router.getPathname()).toBe('/recording/new');
       });
 
       it('opens the song without the measurement on request', async () => {

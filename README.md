@@ -83,6 +83,18 @@ The first build needs an Android keystore. EAS can only generate it interactivel
 
 Or start it in the Expo dashboard under the project's Workflows (needs the GitHub repo linked in the project settings). The finished build has a download link and a QR code on its build page.
 
+### PR preview updates (QR code)
+
+Every pull request to `main` runs `.eas/workflows/pr-preview.yml`: it publishes the PR's JavaScript as an [EAS Update](https://docs.expo.dev/eas-update/introduction/) (Android, update branch `pr-<number>`) and posts a comment with a QR code on the PR. Scan it with the phone camera and the development build opens the PR's code; no dev server or checkout needed.
+
+One-time setup:
+
+1. Link the GitHub repo to the Expo project (Expo dashboard → project settings → GitHub). Without it, EAS Workflows neither sees pull requests nor can comment on them.
+2. Create the app's environment variables for the `preview` environment (Expo dashboard → Environment variables, or `npx eas-cli env:create --environment preview`): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, optionally `EXPO_PUBLIC_ANALYZER`. The update is bundled in the cloud, so it does not see your local `.env`; without them the app stops at start with "Invalid environment variables". Until Supabase is hosted (#75), use your PC's LAN address (for example `http://192.168.1.20:54321`), with `npm run db:start` running and the phone on the same Wi-Fi.
+3. Install a development build that contains `expo-updates` (any build made after this change).
+
+An update only runs on a build with the same runtime version (`runtimeVersion.policy: appVersion`, so `version` in `app.json`). A PR that adds a native dependency or changes native config in `app.json` needs a new development build; bump `version` in that PR so old builds don't load an incompatible update.
+
 ### Build locally (WSL)
 
 Local builds run on Linux/macOS only, so on Windows use WSL. Prerequisites inside WSL:

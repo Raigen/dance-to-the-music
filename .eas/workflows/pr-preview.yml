@@ -1,0 +1,25 @@
+name: PR preview update
+run_name: 'PR preview #${{ github.event.pull_request.number }}'
+
+on:
+  pull_request:
+    branches: ['main']
+
+jobs:
+  publish_preview:
+    name: Publish PR preview update
+    type: update
+    environment: preview
+    params:
+      platform: android
+      branch: pr-${{ github.event.pull_request.number }}
+      message: ${{ github.event.pull_request.title }}
+
+  comment:
+    name: Post QR code to PR
+    needs: [publish_preview]
+    type: github-comment
+    params:
+      message: 'Preview update for this PR is ready. Scan the QR code with the Android development build to open it.'
+      build_ids: []
+      deployment_ids: []

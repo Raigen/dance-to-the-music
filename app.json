@@ -42,6 +42,18 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/76040649-1c36-4caa-8d8c-554171931e57"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "76040649-1c36-4caa-8d8c-554171931e57"
+      }
+    },
+    "owner": "raigen"
   }
 }

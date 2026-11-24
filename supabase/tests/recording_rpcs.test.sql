@@ -1,6 +1,11 @@
 begin;
 select plan(29);
 
+-- Start from empty tables: the counts below must not see the seed's demo data
+-- (T-211). Rolled back with the rest of the test.
+delete from public.measurements;
+delete from public.recordings;
+
 select has_function('public', 'search_recordings', array['text', 'integer'], 'search_recordings exists');
 select has_function(
   'public', 'upsert_recording', array['text', 'text', 'text', 'text'], 'upsert_recording exists'

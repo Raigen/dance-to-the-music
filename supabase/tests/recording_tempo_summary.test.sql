@@ -2,7 +2,8 @@ begin;
 select plan(10);
 
 -- Start from empty tables: the counts below must not see the seed's demo data
--- (T-211). Rolled back with the rest of the test.
+-- (T-211). Deleting recordings also deletes their votes (on delete cascade).
+-- Rolled back with the rest of the test.
 delete from public.measurements;
 delete from public.recordings;
 

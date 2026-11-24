@@ -117,11 +117,12 @@ select pg_temp.demo_votes(3, 'cha-cha', 1, 3);
 select pg_temp.demo_votes(3, 'rumba', 4, 4);
 select pg_temp.demo_votes(4, 'jive', 2, 6);
 select pg_temp.demo_votes(5, 'discofox', 1, 6);
--- B: two dances tie at a 0.5 share
+-- B: both dances have enough votes, but neither reaches a 0.6 share.
+-- 06 ties 3/3; on 07 users 3 and 4 vote for both dances (4/7 and 3/7).
 select pg_temp.demo_votes(6, 'cha-cha', 1, 3);
 select pg_temp.demo_votes(6, 'discofox', 4, 6);
-select pg_temp.demo_votes(7, 'cha-cha', 1, 2);
-select pg_temp.demo_votes(7, 'discofox', 3, 4);
+select pg_temp.demo_votes(7, 'cha-cha', 1, 4);
+select pg_temp.demo_votes(7, 'discofox', 3, 5);
 -- D: too few votes
 select pg_temp.demo_votes(10, 'rumba', 1, 1);
 select pg_temp.demo_votes(11, 'tango', 2, 3);

@@ -43,7 +43,8 @@ describe('tabs', () => {
   it('opens the listen tab on start', async () => {
     const router = await renderRouter(appRoutes, { initialUrl: '/' });
 
-    expect(await screen.findByRole('header', { name: 'Hören' })).toBeOnTheScreen();
+    // The tab navigator's header title has role "heading".
+    expect(await screen.findByRole('heading', { name: 'Hören' })).toBeOnTheScreen();
     expect(router.getPathname()).toBe('/listen');
   });
 

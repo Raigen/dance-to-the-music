@@ -5,6 +5,7 @@ import { DanceCandidateRow } from './DanceCandidateRow';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
 import { LoadingState } from './LoadingState';
+import { ProgressRing } from './ProgressRing';
 import { Button } from './Button';
 import { Screen } from './Screen';
 import { colors } from './theme';
@@ -140,5 +141,22 @@ describe('EmptyState', () => {
     expect(screen.getByRole('header', { name: 'Noch keine Daten' })).toBeOnTheScreen();
     expect(screen.getByText('Hilf mit!')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Lied anlegen' })).toBeOnTheScreen();
+  });
+});
+
+describe('ProgressRing', () => {
+  it('is a progressbar with its label, value and centre content', async () => {
+    await render(
+      <ProgressRing
+        progress={0.4}
+        accessibilityLabel="Zuhören, noch 9 Sekunden"
+        accessibilityValue={{ min: 0, max: 15, now: 6 }}
+      >
+        <Text>9 s</Text>
+      </ProgressRing>,
+    );
+    const ring = screen.getByRole('progressbar', { name: 'Zuhören, noch 9 Sekunden' });
+    expect(ring).toHaveAccessibilityValue({ min: 0, max: 15, now: 6 });
+    expect(screen.getByText('9 s')).toBeOnTheScreen();
   });
 });

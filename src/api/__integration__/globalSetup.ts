@@ -10,8 +10,12 @@ function supabaseStatus(): string {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
   } catch (error) {
-    const stderr = (error as { stderr?: unknown }).stderr;
-    const details = typeof stderr === 'string' && stderr.trim() ? `\n${stderr.trim()}` : '';
+    // The CLI prints some errors to stdout (as JSON), others to stderr.
+    const { stdout, stderr } = error as { stdout?: unknown; stderr?: unknown };
+    const details = [stdout, stderr]
+      .filter((text): text is string => typeof text === 'string' && text.trim() !== '')
+      .map((text) => `\n${text.trim()}`)
+      .join('');
     throw new Error(
       '`supabase status` failed. Is local Supabase running? Start it with `npm run db:start` ' +
         `(and \`npm run db:reset\` for fresh seed data).${details}`,

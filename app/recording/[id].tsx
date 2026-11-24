@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { type TempoSummary, useRecommendation } from '@/api/recommendation';
 import { type Recording, useRecording } from '@/api/recordings';
 import { Button } from '@/components/Button';
+import { DanceFeedback } from '@/components/DanceFeedback';
 import { DanceCandidateRow } from '@/components/DanceCandidateRow';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
@@ -95,18 +96,6 @@ function TempoSection({ tempo }: { tempo: TempoSummary }) {
   );
 }
 
-/** Reserves the space of the feedback component (T-409); hidden from screen readers. */
-function FeedbackPlaceholder() {
-  return (
-    <View
-      style={styles.placeholder}
-      testID="feedback-placeholder"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    />
-  );
-}
-
 export default function RecordingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -156,7 +145,6 @@ export default function RecordingScreen() {
         <>
           <RecommendationCard recommendation={data} scores={scores} />
           {tempo && tempo.measurementCount > 0 && <TempoSection tempo={tempo} />}
-          <FeedbackPlaceholder />
         </>
       ) : (
         <EmptyState
@@ -165,6 +153,14 @@ export default function RecordingScreen() {
           action={<Button label="Zuhören" onPress={() => router.navigate('/listen')} />}
         />
       )}
+      {/* Outside the branches, so a vote that flips them keeps its instance and error notice. */}
+      <DanceFeedback
+        recordingId={id}
+        candidates={
+          hasCandidates ? data.candidates.slice(0, MAX_CANDIDATES).map((c) => c.slug) : []
+        }
+        scores={scores}
+      />
     </Screen>
   );
 }
@@ -208,12 +204,5 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.md,
     color: colors.text,
     fontVariant: ['tabular-nums'],
-  },
-  placeholder: {
-    minHeight: 96,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.textMuted,
-    borderRadius: radius.md,
   },
 });

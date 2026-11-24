@@ -96,6 +96,20 @@ describe('useRecommendation', () => {
     expect(slugs(result.current.data?.candidates)).toEqual(['slow-waltz', 'cha-cha']);
   });
 
+  it('exposes the votes and the tempo behind the recommendation', async () => {
+    mockViews({
+      scores: ok([scoreRow('slow-waltz', 4, 1, true)]),
+      tempo: ok({ median_bpm: 87, meter: null, measurement_count: 2 }),
+    });
+
+    const { result } = await renderRecommendation();
+
+    expect(result.current.scores).toEqual([
+      { slug: 'slow-waltz', votes: 4, share: 1, verified: true },
+    ]);
+    expect(result.current.tempo).toEqual({ medianBpm: 87, meter: null, measurementCount: 2 });
+  });
+
   it('scenario B, two dances fit and no tempo: lists both by votes', async () => {
     mockViews({
       scores: ok([scoreRow('discofox', 2, 0.4, false), scoreRow('cha-cha', 3, 0.6, false)]),

@@ -68,7 +68,6 @@ describe('tabs', () => {
 
 describe('stack routes', () => {
   it.each([
-    ['/recording/42', 'Lied'],
     ['/measured', 'Messergebnis'],
     ['/tap', 'Tempo tippen'],
   ])('opens %s with title "%s"', async (path, title) => {
@@ -78,7 +77,15 @@ describe('stack routes', () => {
     expect(router.getPathname()).toBe(path);
   });
 
-  // The native stack header is not rendered in tests, so look for the form.
+  // The native stack header is not rendered in tests, so look for screen content.
+  // "42" is no UUID, so the screen shows its not-found state without querying.
+  it('opens /recording/[id] (not-found state for a non-UUID id)', async () => {
+    const router = await renderRouter(appRoutes, { initialUrl: '/recording/42' });
+
+    expect(await screen.findByRole('header', { name: 'Lied nicht gefunden' })).toBeOnTheScreen();
+    expect(router.getPathname()).toBe('/recording/42');
+  });
+
   it('opens /recording/new with the song form', async () => {
     const router = await renderRouter(appRoutes, { initialUrl: '/recording/new' });
 

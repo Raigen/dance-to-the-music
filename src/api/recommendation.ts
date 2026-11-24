@@ -99,6 +99,10 @@ export function recommend(
 export interface RecommendationResult {
   /** `undefined` until both votes and tempo have loaded. */
   readonly data: Recommendation | undefined;
+  /** The vote tally behind `data`, e.g. for the "Bestätigt" badge; `undefined` while loading. */
+  readonly scores: DbDanceScore[] | undefined;
+  /** The tempo summary behind `data`; `null` without measurements, `undefined` while loading. */
+  readonly tempo: TempoSummary | null | undefined;
   readonly isPending: boolean;
   readonly isError: boolean;
   /** The first error of the two queries. */
@@ -116,6 +120,8 @@ function combineResults([scores, tempo]: [
       scores.data !== undefined && tempo.data !== undefined
         ? recommend(scores.data, tempo.data)
         : undefined,
+    scores: scores.data,
+    tempo: tempo.data,
     isPending: scores.isPending || tempo.isPending,
     isError: scores.isError || tempo.isError,
     error: scores.error ?? tempo.error,

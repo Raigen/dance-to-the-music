@@ -73,10 +73,7 @@ export const recordingInputSchema = z.object({
     .string()
     .trim()
     .min(1, 'Bitte gib einen Interpreten ein.')
-    .max(
-      ARTIST_MAX_LENGTH,
-      `Der Interpret darf höchstens ${ARTIST_MAX_LENGTH} Zeichen lang sein.`,
-    ),
+    .max(ARTIST_MAX_LENGTH, `Der Interpret darf höchstens ${ARTIST_MAX_LENGTH} Zeichen lang sein.`),
   isrc: optionalText()
     .transform((value) => value?.toUpperCase() ?? null)
     .pipe(

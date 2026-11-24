@@ -25,6 +25,12 @@ function dbError(message: string, code = 'XX000') {
   return new PostgrestError({ message, details: '', hint: '', code });
 }
 
+// What supabase-js really returns for a failed request: a plain object, not a
+// `PostgrestError` instance (only `throwOnError()` creates those).
+function plainDbError(message: string, code: string) {
+  return { message, details: '', hint: '', code };
+}
+
 function createWrapper() {
   const client = new QueryClient({
     // gcTime: Infinity schedules no garbage-collection timers that would keep Jest running.
@@ -185,7 +191,7 @@ describe('useSubmitVote', () => {
 
   it('maps a duplicate vote to AlreadyVotedError', async () => {
     mockInsert({
-      error: dbError(
+      error: plainDbError(
         'duplicate key value violates unique constraint "dance_votes_recording_user_dance_key"',
         '23505',
       ),
@@ -205,7 +211,7 @@ describe('useSubmitVote', () => {
   });
 
   it('still refreshes the dance scores when the vote already existed', async () => {
-    mockInsert({ error: dbError('duplicate key value', '23505') });
+    mockInsert({ error: plainDbError('duplicate key value', '23505') });
     const { invalidate, wrapper } = createWrapper();
     const { result } = await renderHook(() => useSubmitVote(), { wrapper });
 

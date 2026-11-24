@@ -35,23 +35,24 @@ The first start downloads several Docker images and can take a few minutes.
 
 ## Commands
 
-| Command                | What it does                                     |
-| ---------------------- | ------------------------------------------------ |
-| `npm start`            | Start the Expo dev server                        |
-| `npm run android`      | Start and open on Android                        |
-| `npm run ios`          | Start and open on iOS                            |
-| `npm run web`          | Start and open in the browser                    |
-| `npm run check`        | Lint + typecheck + tests (must be green for PRs) |
-| `npm run lint`         | ESLint                                           |
-| `npm run typecheck`    | `tsc --noEmit`                                   |
-| `npm test`             | Jest                                             |
-| `npm run test:watch`   | Jest in watch mode                               |
-| `npm run format`       | Format all files with Prettier                   |
-| `npm run format:check` | Check formatting                                 |
-| `npm run db:start`     | Start local Supabase (Docker)                    |
-| `npm run db:stop`      | Stop local Supabase                              |
-| `npm run db:reset`     | Recreate the local DB from migrations + seed     |
-| `npm run db:test`      | Run the pgTAP tests in `supabase/tests/`         |
+| Command                    | What it does                                                  |
+| -------------------------- | ------------------------------------------------------------- |
+| `npm start`                | Start the Expo dev server                                     |
+| `npm run android`          | Start and open on Android                                     |
+| `npm run ios`              | Start and open on iOS                                         |
+| `npm run web`              | Start and open in the browser                                 |
+| `npm run check`            | Lint + typecheck + tests (must be green for PRs)              |
+| `npm run lint`             | ESLint                                                        |
+| `npm run typecheck`        | `tsc --noEmit`                                                |
+| `npm test`                 | Jest                                                          |
+| `npm run test:watch`       | Jest in watch mode                                            |
+| `npm run test:integration` | API tests against local Supabase (`src/api/__integration__/`) |
+| `npm run format`           | Format all files with Prettier                                |
+| `npm run format:check`     | Check formatting                                              |
+| `npm run db:start`         | Start local Supabase (Docker)                                 |
+| `npm run db:stop`          | Stop local Supabase                                           |
+| `npm run db:reset`         | Recreate the local DB from migrations + seed                  |
+| `npm run db:test`          | Run the pgTAP tests in `supabase/tests/`                      |
 
 ## Folder structure
 

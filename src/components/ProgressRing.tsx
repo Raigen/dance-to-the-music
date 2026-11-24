@@ -16,6 +16,18 @@ type ProgressRingProps = {
 };
 
 /**
+ * Rotation of the right and left half ring, in degrees, for a progress from
+ * 0 to 1 (clamped). The right half fills first, then the left.
+ */
+export function ringRotations(progress: number): { right: number; left: number } {
+  const clamped = Math.min(1, Math.max(0, progress));
+  return {
+    right: Math.min(clamped, 0.5) * 360,
+    left: Math.max(clamped - 0.5, 0) * 360,
+  };
+}
+
+/**
  * A circular progress indicator that fills clockwise from the top. Built from
  * two clipped half rings, so it needs no SVG library. It has no animation of
  * its own, so reduced motion needs no special handling.
@@ -28,10 +40,8 @@ export function ProgressRing({
   accessibilityLabel,
   accessibilityValue,
 }: ProgressRingProps) {
-  const clamped = Math.min(1, Math.max(0, progress));
   // Each half fills by rotating a half ring through its clipped side.
-  const rightDegrees = Math.min(clamped, 0.5) * 360;
-  const leftDegrees = Math.max(clamped - 0.5, 0) * 360;
+  const { right: rightDegrees, left: leftDegrees } = ringRotations(progress);
   const half = size / 2;
   const ring = {
     width: size,

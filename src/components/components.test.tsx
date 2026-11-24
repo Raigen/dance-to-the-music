@@ -5,7 +5,7 @@ import { DanceCandidateRow } from './DanceCandidateRow';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
 import { LoadingState } from './LoadingState';
-import { ProgressRing } from './ProgressRing';
+import { ringRotations } from './ProgressRing';
 import { Button } from './Button';
 import { Screen } from './Screen';
 import { colors } from './theme';
@@ -144,19 +144,16 @@ describe('EmptyState', () => {
   });
 });
 
-describe('ProgressRing', () => {
-  it('is a progressbar with its label, value and centre content', async () => {
-    await render(
-      <ProgressRing
-        progress={0.4}
-        accessibilityLabel="Zuhören, noch 9 Sekunden"
-        accessibilityValue={{ min: 0, max: 15, now: 6 }}
-      >
-        <Text>9 s</Text>
-      </ProgressRing>,
-    );
-    const ring = screen.getByRole('progressbar', { name: 'Zuhören, noch 9 Sekunden' });
-    expect(ring).toHaveAccessibilityValue({ min: 0, max: 15, now: 6 });
-    expect(screen.getByText('9 s')).toBeOnTheScreen();
+describe('ringRotations', () => {
+  it.each([
+    [0, 0, 0],
+    [0.25, 90, 0],
+    [0.5, 180, 0],
+    [0.75, 180, 90],
+    [1, 180, 180],
+    [-0.5, 0, 0],
+    [1.5, 180, 180],
+  ])('progress %p fills right %p° and left %p°', (progress, right, left) => {
+    expect(ringRotations(progress)).toEqual({ right, left });
   });
 });

@@ -176,13 +176,28 @@ describe('useListenSession', () => {
     expect(result.current.state).toMatchObject({ status: 'listening', elapsedSeconds: 0 });
   });
 
-  it('aborts a running analysis on unmount', async () => {
-    const { analyzer, calls } = controllableAnalyzer();
-    const { result, unmount } = await renderSession({ analyzer });
+  it('aborts a running analysis on unmount and never reports a result', async () => {
+    const onResult = jest.fn();
+    const analyze = jest.fn(createMockAnalyzer([RESULT]).analyze);
+    const { result, unmount } = await renderSession({ analyzer: { analyze }, onResult });
 
     await act(() => result.current.start());
     await act(() => unmount());
+    await advance(LISTEN_DURATION_MS);
 
-    expect(calls[0].signal?.aborted).toBe(true);
+    expect(analyze.mock.calls[0][0].signal?.aborted).toBe(true);
+    expect(onResult).not.toHaveBeenCalled();
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('ignores an analyzer that rejects after a cancel', async () => {
+    const { analyzer, reject } = controllableAnalyzer();
+    const { result } = await renderSession({ analyzer });
+
+    await act(() => result.current.start());
+    await act(() => result.current.cancel());
+    await act(async () => reject(new Error('late failure')));
+
+    expect(result.current.state).toEqual({ status: 'idle' });
   });
 });

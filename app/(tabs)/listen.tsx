@@ -1,6 +1,6 @@
-import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect } from 'react';
+import { AccessibilityInfo, AppState, StyleSheet, Text, View } from 'react-native';
 
 import type { AnalyzerResult } from '@/analyzer';
 import { LISTEN_DURATION_MS, useListenSession } from '@/analyzer/useListenSession';
@@ -16,6 +16,7 @@ const LISTEN_TEXTS = {
   start: 'Zuhören',
   hint: `Halte dein Handy in Richtung Lautsprecher. Das dauert ${LISTEN_SECONDS} Sekunden.`,
   listening: 'Ich höre zu …',
+  evaluating: 'Wird ausgewertet …',
   cancel: 'Abbrechen',
   error: 'Das Tempo konnte nicht bestimmt werden. Versuche es näher am Lautsprecher.',
   announceStart: `Zuhören gestartet. Das dauert ${LISTEN_SECONDS} Sekunden.`,
@@ -39,6 +40,16 @@ export default function ListenScreen() {
 
   const { state, start, cancel } = useListenSession({ onResult });
 
+  // Tabs stay mounted: stop listening when the user leaves the tab or the app,
+  // so the microphone closes and a late result can't pull them back.
+  useFocusEffect(useCallback(() => cancel, [cancel]));
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (appState) => {
+      if (appState !== 'active') cancel();
+    });
+    return () => subscription.remove();
+  }, [cancel]);
+
   const listen = () => {
     AccessibilityInfo.announceForAccessibility(LISTEN_TEXTS.announceStart);
     start();
@@ -59,18 +70,26 @@ export default function ListenScreen() {
 
   if (state.status === 'listening') {
     const remaining = state.totalSeconds - state.elapsedSeconds;
+    // The analyzer may still be working after the countdown has run out.
+    const evaluating = remaining === 0;
     return (
       <Screen>
         <View style={styles.center}>
           <ProgressRing
             progress={state.elapsedSeconds / state.totalSeconds}
-            accessibilityLabel={`Zuhören, noch ${remaining} ${remaining === 1 ? 'Sekunde' : 'Sekunden'}`}
+            accessibilityLabel={
+              evaluating
+                ? LISTEN_TEXTS.evaluating
+                : `Zuhören, noch ${remaining} ${remaining === 1 ? 'Sekunde' : 'Sekunden'}`
+            }
             accessibilityValue={{ min: 0, max: state.totalSeconds, now: state.elapsedSeconds }}
           >
             <Text style={styles.remaining}>{remaining} s</Text>
             <Text style={styles.remainingLabel}>verbleibend</Text>
           </ProgressRing>
-          <Text style={styles.listening}>{LISTEN_TEXTS.listening}</Text>
+          <Text style={styles.listening}>
+            {evaluating ? LISTEN_TEXTS.evaluating : LISTEN_TEXTS.listening}
+          </Text>
           <Button label={LISTEN_TEXTS.cancel} variant="secondary" onPress={stop} />
         </View>
       </Screen>

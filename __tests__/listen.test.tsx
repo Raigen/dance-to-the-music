@@ -1,6 +1,6 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router as appRouter, Stack, useLocalSearchParams } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { AccessibilityInfo, Text } from 'react-native';
+import { AccessibilityInfo, AppState, type AppStateStatus, Text } from 'react-native';
 
 import ListenScreen from '../app/(tabs)/listen';
 import { getAnalyzer } from '@/analyzer';
@@ -24,7 +24,7 @@ function ParamsProbe() {
 
 function renderListen() {
   return renderRouter(
-    { _layout: () => <Stack />, listen: ListenScreen, measured: ParamsProbe },
+    { _layout: () => <Stack />, listen: ListenScreen, measured: ParamsProbe, search: ParamsProbe },
     { initialUrl: '/listen' },
   );
 }
@@ -129,5 +129,52 @@ describe('listen screen', () => {
     await pressListen();
 
     expect(await screen.findByText(ERROR)).toBeOnTheScreen();
+  });
+
+  it('shows that it is evaluating when the analyzer needs longer than the countdown', async () => {
+    mockedGetAnalyzer.mockReturnValueOnce({ analyze: () => new Promise(() => {}) });
+    await renderListen();
+    await pressListen();
+    await advance(15_000);
+
+    expect(screen.getByText('Wird ausgewertet …')).toBeOnTheScreen();
+    expect(screen.getByRole('progressbar')).toHaveAccessibleName('Wird ausgewertet …');
+    expect(screen.getByRole('button', { name: 'Abbrechen' })).toBeOnTheScreen();
+  });
+
+  it('stops listening when the screen loses focus', async () => {
+    const router = await renderListen();
+    await pressListen();
+    await advance(5_000);
+
+    await act(() => appRouter.push('/search'));
+    await advance(15_000);
+    expect(router.getPathname()).toBe('/search');
+    expect(announce).not.toHaveBeenCalledWith('Zuhören beendet. Tempo erkannt.');
+
+    await act(() => appRouter.back());
+    expect(await screen.findByRole('button', { name: 'Zuhören' })).toBeOnTheScreen();
+  });
+
+  it('stops listening when the app goes to the background', async () => {
+    const handlers: ((state: AppStateStatus) => void)[] = [];
+    const addListener = jest
+      .spyOn(AppState, 'addEventListener')
+      .mockImplementation((_type, handler) => {
+        handlers.push(handler);
+        return { remove: jest.fn() } as unknown as ReturnType<typeof AppState.addEventListener>;
+      });
+    try {
+      const router = await renderListen();
+      await pressListen();
+
+      await act(async () => handlers.forEach((handler) => handler('background')));
+      await advance(15_000);
+
+      expect(screen.getByRole('button', { name: 'Zuhören' })).toBeOnTheScreen();
+      expect(router.getPathname()).toBe('/listen');
+    } finally {
+      addListener.mockRestore();
+    }
   });
 });

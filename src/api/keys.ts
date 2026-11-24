@@ -1,5 +1,6 @@
 /**
- * Query key factory. Every TanStack Query key in the app comes from here.
+ * Query key factory. Every TanStack Query key in the app comes from here,
+ * and so do the mutation keys (`mutations`).
  *
  * Keys are hierarchical: `scores` and `tempo` sit below `byId`, so
  * invalidating `recordings.byId(id)` also refreshes that recording's
@@ -21,8 +22,14 @@ export const queryKeys = {
     byId: recordingDetail,
     scores: (id: string) => [...recordingDetail(id), 'scores'] as const,
     tempo: (id: string) => [...recordingDetail(id), 'tempo'] as const,
+    /** The dances the signed-in user voted for on this recording. */
+    ownVotes: (id: string) => [...recordingDetail(id), 'ownVotes'] as const,
   },
   dances: {
     all: ['dances'] as const,
+  },
+  mutations: {
+    /** Casting and withdrawing votes, e.g. for `useMutationState`. */
+    votes: ['votes'] as const,
   },
 };

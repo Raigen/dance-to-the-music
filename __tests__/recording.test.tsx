@@ -8,7 +8,17 @@ import { supabase } from '@/lib/supabase';
 
 // jest.setup.ts stubs out Stack; these tests need the real navigator.
 jest.unmock('expo-router');
-jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn() } }));
+jest.mock('@/lib/supabase', () => ({
+  supabase: {
+    from: jest.fn(),
+    auth: {
+      getSession: async () => ({ data: { session: { user: { id: 'user-1' } } }, error: null }),
+    },
+  },
+}));
+jest.mock('@/api/dances', () => ({
+  useDances: () => ({ data: jest.requireActual('@/domain/dances').DANCES }),
+}));
 
 const from = supabase.from as unknown as jest.Mock;
 
@@ -42,17 +52,20 @@ function scoreRow(dance_slug: string, votes: number, share: number, verified: bo
 /**
  * Answers the `recordings` table and the two views with the given responses;
  * by default the recording exists and has neither votes nor measurements.
+ * The user has no votes of their own, and casting one succeeds.
  */
 function mockDb({ recording = ok(RECORDING_ROW), scores = ok([]), tempo = ok(null) }: Responses) {
   from.mockImplementation((table: string) => ({
     select: () => ({
       eq: () => {
         if (table === 'recording_dance_scores') return Promise.resolve(scores);
+        if (table === 'dance_votes') return { eq: async () => ok([]) };
         return {
           maybeSingle: async () => (table === 'recordings' ? recording : tempo),
         };
       },
     }),
+    insert: async () => ok(null),
   }));
 }
 
@@ -103,9 +116,9 @@ describe('recording result screen', () => {
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Wiener Walzer, Übereinstimmung 17 Prozent')).toBeOnTheScreen();
     expect(screen.getByText('87 BPM · 3/4-Takt · 7 Messungen')).toBeOnTheScreen();
-    expect(
-      screen.getByTestId('feedback-placeholder', { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Passt das?' })).toBeOnTheScreen();
+    expect(screen.getByRole('togglebutton', { name: 'Langsamer Walzer passt' })).toBeOnTheScreen();
+    expect(screen.getByText('5 Stimmen')).toBeOnTheScreen();
   });
 
   it('scenario E: estimates from the tempo', async () => {
@@ -169,13 +182,23 @@ describe('recording result screen', () => {
     expect(empty).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Demo: Sommerwalzer' })).toBeOnTheScreen();
     expect(screen.queryByText('Empfehlung')).not.toBeOnTheScreen();
-    expect(
-      screen.queryByTestId('feedback-placeholder', { includeHiddenElements: true }),
-    ).not.toBeOnTheScreen();
+    expect(screen.queryByRole('header', { name: 'Passt das?' })).not.toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Zuhören' }));
 
     expect(router.getPathname()).toBe('/listen');
+  });
+
+  it('scenario F: a vote from the picker turns into a recommendation', async () => {
+    mockDb({});
+    await renderRecording();
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Tanz auswählen …' }));
+    mockDb({ scores: ok([scoreRow('tango', 1, 1, false)]) });
+    await fireEvent.press(screen.getByRole('button', { name: 'Tango' }));
+
+    expect(await screen.findByText('1 Stimme, noch nicht bestätigt')).toBeOnTheScreen();
+    expect(screen.getByRole('togglebutton', { name: 'Tango passt' })).toBeOnTheScreen();
   });
 
   it('says so when the recording does not exist', async () => {

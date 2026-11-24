@@ -43,11 +43,11 @@ describe('root layout session', () => {
     await renderRouter(routes, { initialUrl: '/listen' });
 
     expect(screen.getByRole('progressbar', { name: 'Wird geladen …' })).toBeOnTheScreen();
-    expect(screen.queryByRole('header', { name: 'Hören' })).not.toBeOnTheScreen();
+    expect(screen.queryByRole('heading', { name: 'Hören' })).not.toBeOnTheScreen();
 
     resolveSession({} as Session);
 
-    expect(await screen.findByRole('header', { name: 'Hören' })).toBeOnTheScreen();
+    expect(await screen.findByRole('heading', { name: 'Hören' })).toBeOnTheScreen();
   });
 
   it('keeps the splash screen up until the session is available', async () => {
@@ -88,7 +88,7 @@ describe('root layout session', () => {
 
     await fireEvent.press(retry);
 
-    expect(await screen.findByRole('header', { name: 'Hören' })).toBeOnTheScreen();
+    expect(await screen.findByRole('heading', { name: 'Hören' })).toBeOnTheScreen();
     expect(mockEnsureSession).toHaveBeenCalledTimes(2);
   });
 
@@ -96,11 +96,11 @@ describe('root layout session', () => {
     mockEnsureSession.mockResolvedValue({} as Session);
 
     await renderRouter(routes, { initialUrl: '/listen' });
-    expect(await screen.findByRole('header', { name: 'Hören' })).toBeOnTheScreen();
+    expect(await screen.findByRole('heading', { name: 'Hören' })).toBeOnTheScreen();
 
     await supabase.auth.signOut({ scope: 'local' });
 
     await waitFor(() => expect(mockEnsureSession).toHaveBeenCalledTimes(2));
-    expect(await screen.findByRole('header', { name: 'Hören' })).toBeOnTheScreen();
+    expect(await screen.findByRole('heading', { name: 'Hören' })).toBeOnTheScreen();
   });
 });

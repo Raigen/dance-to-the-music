@@ -208,6 +208,50 @@ describe('useUpsertRecording', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
+  it('rejects text over the database limits, counting after trimming', async () => {
+    const { wrapper } = createWrapper();
+    const { result } = await renderHook(() => useUpsertRecording(), { wrapper });
+
+    await act(async () => {
+      await expect(
+        result.current.mutateAsync({
+          title: 'a'.repeat(201),
+          artist: 'b'.repeat(201),
+          versionLabel: 'c'.repeat(101),
+        }),
+      ).rejects.toMatchObject({
+        issues: [
+          expect.objectContaining({
+            path: ['title'],
+            message: 'Der Titel darf höchstens 200 Zeichen lang sein.',
+          }),
+          expect.objectContaining({
+            path: ['artist'],
+            message: 'Der Interpret darf höchstens 200 Zeichen lang sein.',
+          }),
+          expect.objectContaining({
+            path: ['versionLabel'],
+            message: 'Die Version darf höchstens 100 Zeichen lang sein.',
+          }),
+        ],
+      });
+    });
+    expect(rpc).not.toHaveBeenCalled();
+
+    rpc.mockResolvedValue({ data: RECORDING_ID, error: null });
+    await act(async () => {
+      await result.current.mutateAsync({
+        title: ` ${'a'.repeat(200)} `,
+        artist: 'b'.repeat(200),
+        versionLabel: 'c'.repeat(100),
+      });
+    });
+    expect(rpc).toHaveBeenCalledWith(
+      'upsert_recording',
+      expect.objectContaining({ p_title: 'a'.repeat(200) }),
+    );
+  });
+
   it.each([' ', '', null, undefined])('treats ISRC %j as not given', async (isrc) => {
     rpc.mockResolvedValue({ data: RECORDING_ID, error: null });
     const { wrapper } = createWrapper();

@@ -5,6 +5,7 @@ import { DanceCandidateRow } from './DanceCandidateRow';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
 import { LoadingState } from './LoadingState';
+import { ringRotations } from './ProgressRing';
 import { Button } from './Button';
 import { Screen } from './Screen';
 import { colors } from './theme';
@@ -140,5 +141,19 @@ describe('EmptyState', () => {
     expect(screen.getByRole('header', { name: 'Noch keine Daten' })).toBeOnTheScreen();
     expect(screen.getByText('Hilf mit!')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Lied anlegen' })).toBeOnTheScreen();
+  });
+});
+
+describe('ringRotations', () => {
+  it.each([
+    [0, 0, 0],
+    [0.25, 90, 0],
+    [0.5, 180, 0],
+    [0.75, 180, 90],
+    [1, 180, 180],
+    [-0.5, 0, 0],
+    [1.5, 180, 180],
+  ])('progress %p fills right %p° and left %p°', (progress, right, left) => {
+    expect(ringRotations(progress)).toEqual({ right, left });
   });
 });

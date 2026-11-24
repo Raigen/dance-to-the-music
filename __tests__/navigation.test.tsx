@@ -68,14 +68,19 @@ describe('tabs', () => {
 });
 
 describe('stack routes', () => {
-  it.each([
-    ['/measured', 'Messergebnis'],
-    ['/tap', 'Tempo tippen'],
-  ])('opens %s with title "%s"', async (path, title) => {
-    const router = await renderRouter(appRoutes, { initialUrl: path });
+  // The native stack header is not rendered in tests, so look for screen content.
+  it('opens /measured (invalid-measurement state without params)', async () => {
+    const router = await renderRouter(appRoutes, { initialUrl: '/measured' });
 
-    expect(await screen.findByRole('header', { name: title })).toBeOnTheScreen();
-    expect(router.getPathname()).toBe(path);
+    expect(await screen.findByText('Messung ungültig.')).toBeOnTheScreen();
+    expect(router.getPathname()).toBe('/measured');
+  });
+
+  it('opens /tap', async () => {
+    const router = await renderRouter(appRoutes, { initialUrl: '/tap' });
+
+    expect(await screen.findByRole('button', { name: 'Im Takt tippen' })).toBeOnTheScreen();
+    expect(router.getPathname()).toBe('/tap');
   });
 
   // The native stack header is not rendered in tests, so look for screen content.

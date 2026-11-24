@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSubmitMeasurement } from '@/api/feedback';
 import { recordingInputSchema, useUpsertRecording, type RecordingInput } from '@/api/recordings';
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
@@ -25,6 +26,8 @@ import { formatBpm, meterLabel, parseMeasurementParams } from '@/domain/measurem
 const FIELDS = ['title', 'artist', 'versionLabel', 'isrc'] as const;
 
 const SAVE_FAILED = 'Speichern fehlgeschlagen. Bitte erneut versuchen.';
+const MEASUREMENT_FAILED =
+  'Das Lied ist gespeichert, die Messung aber nicht. Bitte erneut versuchen.';
 
 type Param = string | string[] | undefined;
 
@@ -39,6 +42,11 @@ type SearchParams = {
 /** A repeated query param (`?a=1&a=2`) arrives as an array: use the first. */
 function firstParam(value: Param): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+/** Android reads the error banner's live region; iOS has none, so announce there. */
+function announceError(message: string) {
+  if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(message);
 }
 
 /** True while the software keyboard is shown. */
@@ -70,6 +78,10 @@ export default function NewRecordingScreen() {
     firstParam(params.meter),
   );
   const upsert = useUpsertRecording();
+  const attach = useSubmitMeasurement();
+  // Set when the song was saved but attaching the measurement failed: the
+  // form is then locked and the footer offers a retry or to go on without it.
+  const [savedId, setSavedId] = useState<string | null>(null);
   // Expo apps are edge-to-edge, so the window does not resize for the
   // keyboard on Android either: pad on both platforms, below the header.
   const headerHeight = useHeaderHeight();
@@ -99,14 +111,15 @@ export default function NewRecordingScreen() {
     validators: { onDynamic: recordingInputSchema },
     // Awaited so `isSubmitting` covers the save, not just validation.
     onSubmit: async ({ value }) => {
+      let id: string;
       try {
-        const id = await upsert.mutateAsync(value);
-        router.replace({ pathname: '/recording/[id]', params: { id } });
+        id = await upsert.mutateAsync(value);
       } catch {
-        // The error banner shows `upsert.isError`. Android reads its live
-        // region; iOS has none, so announce there.
-        if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(SAVE_FAILED);
+        // The error banner shows `upsert.isError`.
+        announceError(SAVE_FAILED);
+        return;
       }
+      await attachAndOpen(id);
     },
     onSubmitInvalid: ({ formApi }) => {
       const messages = FIELDS.map((field) => firstError(formApi.getFieldMeta(field)?.errors));
@@ -125,10 +138,37 @@ export default function NewRecordingScreen() {
     },
   });
 
+  const openRecording = (id: string) =>
+    router.replace({ pathname: '/recording/[id]', params: { id } });
+
+  // Attaches the measurement from the params (if any), then opens the song.
+  // On failure the song stays saved and the user decides how to go on.
+  async function attachAndOpen(id: string) {
+    if (measurement) {
+      try {
+        await attach.mutateAsync({
+          recordingId: id,
+          bpm: measurement.bpm,
+          meter: measurement.meter,
+          source: 'device',
+        });
+      } catch {
+        setSavedId(id);
+        announceError(MEASUREMENT_FAILED);
+        return;
+      }
+    }
+    openRecording(id);
+  }
+
+  const retryMeasurement = () => {
+    if (savedId && !attach.isPending) void attachAndOpen(savedId);
+  };
+
   // `form.state` is read live (not from the last render), so a second tap
   // while validating or saving is ignored.
   const submit = () => {
-    if (!form.state.isSubmitting) void form.handleSubmit();
+    if (!savedId && !form.state.isSubmitting) void form.handleSubmit();
   };
 
   const nextFieldProps = { returnKeyType: 'next', submitBehavior: 'submit' } as const;
@@ -149,6 +189,7 @@ export default function NewRecordingScreen() {
           {(field) => (
             <TextField
               ref={titleInput}
+              editable={!savedId}
               label="Titel"
               required
               value={field.state.value ?? ''}
@@ -163,6 +204,7 @@ export default function NewRecordingScreen() {
           {(field) => (
             <TextField
               ref={artistInput}
+              editable={!savedId}
               label="Interpret"
               required
               value={field.state.value ?? ''}
@@ -177,6 +219,7 @@ export default function NewRecordingScreen() {
           {(field) => (
             <TextField
               ref={versionLabelInput}
+              editable={!savedId}
               label="Version"
               placeholder="z. B. Radio Edit, Live"
               value={field.state.value ?? ''}
@@ -191,6 +234,7 @@ export default function NewRecordingScreen() {
           {(field) => (
             <TextField
               ref={isrcInput}
+              editable={!savedId}
               label="ISRC"
               helper="12 Zeichen, z. B. DEDEM2600001"
               autoCapitalize="characters"
@@ -206,15 +250,32 @@ export default function NewRecordingScreen() {
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: footerPaddingBottom }]}>
         {upsert.isError && <Banner tone="error" message={SAVE_FAILED} />}
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-          {(isSubmitting) => (
+        {savedId ? (
+          <>
+            {attach.isError && <Banner tone="error" message={MEASUREMENT_FAILED} />}
             <Button
-              label={isSubmitting ? 'Wird gespeichert …' : 'Speichern'}
-              onPress={submit}
-              disabled={isSubmitting}
+              label={attach.isPending ? 'Wird gespeichert …' : 'Erneut versuchen'}
+              onPress={retryMeasurement}
+              disabled={attach.isPending}
             />
-          )}
-        </form.Subscribe>
+            <Button
+              variant="secondary"
+              label="Ohne Messung weiter"
+              onPress={() => openRecording(savedId)}
+              disabled={attach.isPending}
+            />
+          </>
+        ) : (
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <Button
+                label={isSubmitting ? 'Wird gespeichert …' : 'Speichern'}
+                onPress={submit}
+                disabled={isSubmitting}
+              />
+            )}
+          </form.Subscribe>
+        )}
       </View>
     </KeyboardAvoidingView>
   );

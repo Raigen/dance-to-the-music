@@ -79,7 +79,7 @@ describe('stack routes', () => {
 
   // The native stack header is not rendered in tests, so look for screen content.
   // "42" is no UUID, so the screen shows its not-found state without querying.
-  it('opens /recording/[id] with the song result', async () => {
+  it('opens /recording/[id] (not-found state for a non-UUID id)', async () => {
     const router = await renderRouter(appRoutes, { initialUrl: '/recording/42' });
 
     expect(await screen.findByRole('header', { name: 'Lied nicht gefunden' })).toBeOnTheScreen();

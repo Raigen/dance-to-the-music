@@ -95,16 +95,20 @@ describe('recording result screen', () => {
 
     expect(await screen.findByRole('header', { name: 'Demo: Sommerwalzer' })).toBeOnTheScreen();
     expect(screen.getByText('Demo-Orchester')).toBeOnTheScreen();
-    expect(screen.getByText('✓ Von 5 Tänzern bestätigt')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Von 5 Tänzern bestätigt')).toHaveTextContent(
+      '✓ Von 5 Tänzern bestätigt',
+    );
     expect(
       screen.getByLabelText('Langsamer Walzer, Übereinstimmung 83 Prozent, bestätigt'),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Wiener Walzer, Übereinstimmung 17 Prozent')).toBeOnTheScreen();
     expect(screen.getByText('87 BPM · 3/4-Takt · 7 Messungen')).toBeOnTheScreen();
-    expect(screen.getByTestId('feedback-placeholder')).toBeOnTheScreen();
+    expect(
+      screen.getByTestId('feedback-placeholder', { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
   });
 
-  it('scenario E: estimates from the tempo and shows at most three dances', async () => {
+  it('scenario E: estimates from the tempo', async () => {
     mockDb({
       // 124 BPM duple = 31 TPM: Cha-Cha-Cha territory, among other dances.
       tempo: ok({ median_bpm: 124, meter: 'duple', measurement_count: 2 }),
@@ -138,6 +142,25 @@ describe('recording result screen', () => {
     expect(screen.queryByText('Tempo (Median)')).not.toBeOnTheScreen();
   });
 
+  it('shows at most three dances', async () => {
+    mockDb({
+      scores: ok(
+        ['cha-cha', 'discofox', 'rumba', 'jive'].map((slug) => scoreRow(slug, 1, 0.25, false)),
+      ),
+    });
+    await renderRecording();
+
+    expect(await screen.findByText('4 Stimmen, noch nicht bestätigt')).toBeOnTheScreen();
+    expect(screen.getAllByLabelText(/, Übereinstimmung \d+ Prozent$/)).toHaveLength(3);
+  });
+
+  it('uses the singular for a single vote', async () => {
+    mockDb({ scores: ok([scoreRow('jive', 1, 1, false)]) });
+    await renderRecording();
+
+    expect(await screen.findByText('1 Stimme, noch nicht bestätigt')).toBeOnTheScreen();
+  });
+
   it('scenario F: asks for help and opens the listen tab', async () => {
     mockDb({});
     const router = await renderRecording();
@@ -146,7 +169,9 @@ describe('recording result screen', () => {
     expect(empty).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Demo: Sommerwalzer' })).toBeOnTheScreen();
     expect(screen.queryByText('Empfehlung')).not.toBeOnTheScreen();
-    expect(screen.queryByTestId('feedback-placeholder')).not.toBeOnTheScreen();
+    expect(
+      screen.queryByTestId('feedback-placeholder', { includeHiddenElements: true }),
+    ).not.toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Zuhören' }));
 

@@ -17,6 +17,9 @@ import type { DbDanceScore, Recommendation } from '@/domain/mergeRecommendation'
 /** The result screen shows at most this many dances. */
 const MAX_CANDIDATES = 3;
 
+/** Visual only: screen readers would read the check mark aloud. */
+const VERIFIED_MARK = '✓ ';
+
 const DANCE_NAMES = new Map(DANCES.map((dance) => [dance.slug, dance.nameDe]));
 
 function plural(count: number, one: string, many: string): string {
@@ -28,9 +31,8 @@ function sourceText(source: Recommendation['source'], scores: readonly DbDanceSc
   if (source === 'measurement') return 'Geschätzt aus Tempo';
   if (source === 'combined') return 'Kombiniert';
   const verifiedVotes = Math.max(0, ...scores.filter((s) => s.verified).map((s) => s.votes));
-  if (verifiedVotes > 0) {
-    return `✓ Von ${verifiedVotes} ${verifiedVotes === 1 ? 'Tänzer' : 'Tänzern'} bestätigt`;
-  }
+  // A verified dance has at least VERIFIED_MIN_VOTES (3) votes, so always plural.
+  if (verifiedVotes > 0) return `${VERIFIED_MARK}Von ${verifiedVotes} Tänzern bestätigt`;
   const votes = scores.reduce((sum, score) => sum + score.votes, 0);
   return `${plural(votes, 'Stimme', 'Stimmen')}, noch nicht bestätigt`;
 }
@@ -55,11 +57,14 @@ function RecommendationCard({
   scores: readonly DbDanceScore[];
 }) {
   const verified = new Set(scores.filter((s) => s.verified).map((s) => s.slug));
+  const source = sourceText(recommendation.source, scores);
   return (
     <View style={styles.section}>
       <Text style={styles.sectionLabel}>Empfehlung</Text>
       <View style={styles.card}>
-        <Text style={styles.source}>{sourceText(recommendation.source, scores)}</Text>
+        <Text style={styles.source} accessibilityLabel={source.replace(VERIFIED_MARK, '')}>
+          {source}
+        </Text>
         {recommendation.candidates.slice(0, MAX_CANDIDATES).map((candidate) => (
           <DanceCandidateRow
             key={candidate.slug}
@@ -90,12 +95,15 @@ function TempoSection({ tempo }: { tempo: TempoSummary }) {
   );
 }
 
-/** Marks where the feedback component (T-409) will go. */
+/** Reserves the space of the feedback component (T-409); hidden from screen readers. */
 function FeedbackPlaceholder() {
   return (
-    <View style={styles.placeholder} testID="feedback-placeholder">
-      <Text style={styles.placeholderText}>Feedback „Passt das?“ folgt</Text>
-    </View>
+    <View
+      style={styles.placeholder}
+      testID="feedback-placeholder"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    />
   );
 }
 
@@ -203,16 +211,9 @@ const styles = StyleSheet.create({
   },
   placeholder: {
     minHeight: 96,
-    alignItems: 'center',
-    justifyContent: 'center',
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: colors.textMuted,
     borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  placeholderText: {
-    fontSize: fontSizes.sm,
-    color: colors.textMuted,
   },
 });

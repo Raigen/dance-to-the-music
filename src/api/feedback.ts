@@ -1,4 +1,3 @@
-import { PostgrestError } from '@supabase/supabase-js';
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
@@ -68,7 +67,9 @@ export async function submitVote(input: VoteInput): Promise<void> {
   const { error } = await supabase
     .from('dance_votes')
     .insert({ recording_id: vote.recordingId, dance_slug: vote.danceSlug });
-  if (error instanceof PostgrestError && error.code === UNIQUE_VIOLATION) {
+  // supabase-js returns database errors as plain objects, not `PostgrestError`
+  // instances, so only the code can identify them.
+  if (error?.code === UNIQUE_VIOLATION) {
     throw new AlreadyVotedError(vote.recordingId, vote.danceSlug);
   }
   if (error) throw error;

@@ -40,3 +40,4 @@ jobs:
           version: latest
       - run: supabase start
       - run: npm run db:test
+      - run: npm run test:integration

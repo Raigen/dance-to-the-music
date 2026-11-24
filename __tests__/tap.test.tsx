@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { AccessibilityInfo } from 'react-native';
 
 import MeasuredScreen from '../app/measured';
@@ -78,7 +78,7 @@ describe('tap tempo screen', () => {
     expect(screen.queryByText(/Sicherheit/)).not.toBeOnTheScreen();
     // The modal was dismissed, not covered by a second result screen.
     expect(
-      screen.queryByRole('button', { name: 'Im Takt tippen' }, { includeHiddenElements: true }),
+      screen.queryByRole('button', { name: 'Im Takt tippen', includeHiddenElements: true }),
     ).not.toBeOnTheScreen();
     expect(router.canGoBack()).toBe(false);
   });

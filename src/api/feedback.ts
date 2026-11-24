@@ -1,5 +1,5 @@
 import { PostgrestError } from '@supabase/supabase-js';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
 import type { DbDanceScore } from '@/domain/mergeRecommendation';
@@ -131,63 +131,79 @@ export function useOwnVotes(recordingId: string) {
   });
 }
 
-/** The cached state an optimistic vote change replaced, for the rollback. */
-interface VoteSnapshot {
-  readonly scores: DbDanceScore[] | undefined;
-  readonly ownVotes: string[] | undefined;
+/**
+ * Changes the cached scores and own votes of a recording as if the vote change
+ * had been saved. Returns whether it changed anything, so a rollback only
+ * undoes what was applied.
+ */
+function applyVoteToCache(
+  queryClient: QueryClient,
+  { recordingId, danceSlug }: VoteInput,
+  delta: 1 | -1,
+): boolean {
+  const scoresKey = queryKeys.recordings.scores(recordingId);
+  const ownVotesKey = queryKeys.recordings.ownVotes(recordingId);
+  const ownVotes = queryClient.getQueryData<string[]>(ownVotesKey);
+  // Only count the change when it changes something, as far as we know.
+  if (ownVotes?.includes(danceSlug) === delta > 0) return false;
+  queryClient.setQueryData<DbDanceScore[]>(
+    scoresKey,
+    (scores) => scores && applyVote(scores, danceSlug, delta),
+  );
+  if (ownVotes) {
+    const others = ownVotes.filter((slug) => slug !== danceSlug);
+    queryClient.setQueryData(ownVotesKey, delta > 0 ? [...others, danceSlug] : others);
+  }
+  return true;
 }
 
 /**
  * A vote mutation with an optimistic update: the recording's dance scores
- * and the user's own votes change in the cache right away, go back to the
- * snapshot when the write fails (e.g. `AlreadyVotedError`), and are refetched
- * either way, since after a failure the cache may be the part that was out of
- * date. The mutation stays pending until that refetch is done, so a button
- * tied to `isPending` doesn't flip back before the fresh data is there.
+ * and the user's own votes change in the cache right away, and the change is
+ * undone when the write fails (e.g. `AlreadyVotedError`). Only this vote's
+ * change is undone, so another vote in flight keeps its optimistic state.
+ *
+ * Once the last vote write of the recording has settled, scores and own votes
+ * are refetched, since after a failure the cache may be the part that was
+ * out of date. Refetching earlier would replace the optimistic state of the
+ * votes still in flight. The mutation stays pending until that refetch is
+ * done, so a button tied to `isPending` doesn't flip back too early.
  */
 function useVoteMutation(mutationFn: (input: VoteInput) => Promise<void>, delta: 1 | -1) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: queryKeys.mutations.votes,
     mutationFn,
-    onMutate: async ({ recordingId, danceSlug }): Promise<VoteSnapshot> => {
-      const scoresKey = queryKeys.recordings.scores(recordingId);
-      const ownVotesKey = queryKeys.recordings.ownVotes(recordingId);
+    onMutate: async (input) => {
       // A refetch already in flight would overwrite the optimistic change.
       await Promise.all([
-        queryClient.cancelQueries({ queryKey: scoresKey, exact: true }),
-        queryClient.cancelQueries({ queryKey: ownVotesKey, exact: true }),
+        queryClient.cancelQueries({
+          queryKey: queryKeys.recordings.scores(input.recordingId),
+          exact: true,
+        }),
+        queryClient.cancelQueries({
+          queryKey: queryKeys.recordings.ownVotes(input.recordingId),
+          exact: true,
+        }),
       ]);
-      const snapshot: VoteSnapshot = {
-        scores: queryClient.getQueryData<DbDanceScore[]>(scoresKey),
-        ownVotes: queryClient.getQueryData<string[]>(ownVotesKey),
-      };
-      const voted = snapshot.ownVotes?.includes(danceSlug);
-      // Only count the change when it changes something, as far as we know.
-      if (voted === delta > 0) return snapshot;
-      if (snapshot.scores) {
-        queryClient.setQueryData(scoresKey, applyVote(snapshot.scores, danceSlug, delta));
-      }
-      if (snapshot.ownVotes) {
-        const others = snapshot.ownVotes.filter((slug) => slug !== danceSlug);
-        queryClient.setQueryData(ownVotesKey, delta > 0 ? [...others, danceSlug] : others);
-      }
-      return snapshot;
+      return { applied: applyVoteToCache(queryClient, input, delta) };
     },
-    onError: (_error, { recordingId }, snapshot) => {
-      if (!snapshot) return;
-      if (snapshot.scores) {
-        queryClient.setQueryData(queryKeys.recordings.scores(recordingId), snapshot.scores);
-      }
-      if (snapshot.ownVotes) {
-        queryClient.setQueryData(queryKeys.recordings.ownVotes(recordingId), snapshot.ownVotes);
-      }
+    onError: (_error, input, context) => {
+      if (context?.applied) applyVoteToCache(queryClient, input, delta > 0 ? -1 : 1);
     },
-    onSettled: (_data, _error, { recordingId }) =>
-      Promise.all([
+    onSettled: async (_data, _error, { recordingId }) => {
+      // This mutation still counts as pending here.
+      const inFlight = queryClient.isMutating({
+        mutationKey: queryKeys.mutations.votes,
+        predicate: (mutation) =>
+          (mutation.state.variables as VoteInput | undefined)?.recordingId === recordingId,
+      });
+      if (inFlight > 1) return;
+      await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.recordings.scores(recordingId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.recordings.ownVotes(recordingId) }),
-      ]),
+      ]);
+    },
   });
 }
 

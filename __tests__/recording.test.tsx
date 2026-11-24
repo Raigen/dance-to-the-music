@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import RecordingScreen from '../app/recording/[id]';
@@ -54,7 +54,12 @@ function scoreRow(dance_slug: string, votes: number, share: number, verified: bo
  * by default the recording exists and has neither votes nor measurements.
  * The user has no votes of their own, and casting one succeeds.
  */
-function mockDb({ recording = ok(RECORDING_ROW), scores = ok([]), tempo = ok(null) }: Responses) {
+function mockDb({
+  recording = ok(RECORDING_ROW),
+  scores = ok([]),
+  tempo = ok(null),
+  vote = async () => ok(null),
+}: Responses & { vote?: () => Promise<Response> }) {
   from.mockImplementation((table: string) => ({
     select: () => ({
       eq: () => {
@@ -65,7 +70,7 @@ function mockDb({ recording = ok(RECORDING_ROW), scores = ok([]), tempo = ok(nul
         };
       },
     }),
-    insert: async () => ok(null),
+    insert: vote,
   }));
 }
 
@@ -199,6 +204,30 @@ describe('recording result screen', () => {
 
     expect(await screen.findByText('1 Stimme, noch nicht bestätigt')).toBeOnTheScreen();
     expect(screen.getByRole('togglebutton', { name: 'Tango passt' })).toBeOnTheScreen();
+  });
+
+  it('scenario F: a failed vote from the picker shows a notice', async () => {
+    let fail: (() => void) | undefined;
+    const write = new Promise<Response>((resolve) => {
+      fail = () => resolve({ data: null, error: new Error('offline') });
+    });
+    mockDb({ vote: () => write });
+    await renderRecording();
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Tanz auswählen …' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Tango' }));
+    // The optimistic vote turns the empty state into a recommendation ...
+    expect(await screen.findByText('1 Stimme, noch nicht bestätigt')).toBeOnTheScreen();
+
+    // ... and the failure turns it back, with the notice.
+    await act(async () => fail?.());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /Deine Stimme konnte nicht gespeichert werden/,
+    );
+    expect(
+      await screen.findByRole('header', { name: 'Noch keine Daten – hilf mit' }),
+    ).toBeOnTheScreen();
   });
 
   it('says so when the recording does not exist', async () => {

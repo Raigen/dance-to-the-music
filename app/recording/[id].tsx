@@ -145,22 +145,22 @@ export default function RecordingScreen() {
         <>
           <RecommendationCard recommendation={data} scores={scores} />
           {tempo && tempo.measurementCount > 0 && <TempoSection tempo={tempo} />}
-          <DanceFeedback
-            recordingId={id}
-            candidates={data.candidates.slice(0, MAX_CANDIDATES).map((c) => c.slug)}
-            scores={scores}
-          />
         </>
       ) : (
-        <>
-          <EmptyState
-            title="Noch keine Daten – hilf mit"
-            description="Miss das Tempo oder sag uns, welcher Tanz passt."
-            action={<Button label="Zuhören" onPress={() => router.navigate('/listen')} />}
-          />
-          <DanceFeedback recordingId={id} candidates={[]} scores={scores} />
-        </>
+        <EmptyState
+          title="Noch keine Daten – hilf mit"
+          description="Miss das Tempo oder sag uns, welcher Tanz passt."
+          action={<Button label="Zuhören" onPress={() => router.navigate('/listen')} />}
+        />
       )}
+      {/* Outside the branches, so a vote that flips them keeps its instance and error notice. */}
+      <DanceFeedback
+        recordingId={id}
+        candidates={
+          hasCandidates ? data.candidates.slice(0, MAX_CANDIDATES).map((c) => c.slug) : []
+        }
+        scores={scores}
+      />
     </Screen>
   );
 }

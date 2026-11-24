@@ -460,6 +460,50 @@ describe('optimistic vote updates', () => {
     });
   });
 
+  it('keeps the optimistic state of a vote still in flight', async () => {
+    const writes = {
+      tango: deferred<{ data: null; error: unknown }>(),
+      jive: deferred<{ data: null; error: unknown }>(),
+    };
+    from.mockReturnValue({
+      insert: jest.fn((row: { dance_slug: 'tango' | 'jive' }) => writes[row.dance_slug].promise),
+    });
+    const { client, invalidate, wrapper } = createWrapper();
+    client.setQueryData(scoresKey, []);
+    client.setQueryData(ownVotesKey, []);
+    const { result: tango } = await renderHook(() => useSubmitVote(), { wrapper });
+    const { result: jive } = await renderHook(() => useSubmitVote(), { wrapper });
+
+    let tangoDone: Promise<unknown> | undefined;
+    let jiveDone: Promise<unknown> | undefined;
+    await act(async () => {
+      tangoDone = tango.current
+        .mutateAsync({ recordingId: RECORDING_ID, danceSlug: 'tango' })
+        .catch(() => undefined);
+      jiveDone = jive.current.mutateAsync({ recordingId: RECORDING_ID, danceSlug: 'jive' });
+    });
+    expect(client.getQueryData(ownVotesKey)).toEqual(['tango', 'jive']);
+
+    // Tango fails while Jive is still saving: only Tango is rolled back, and
+    // nothing is refetched yet, which would drop Jive's optimistic vote.
+    await act(async () => {
+      writes.tango.resolve({ data: null, error: dbError('offline') });
+      await tangoDone;
+    });
+
+    expect(client.getQueryData(ownVotesKey)).toEqual(['jive']);
+    expect(client.getQueryData(scoresKey)).toEqual([score('jive', 1, 1)]);
+    expect(invalidate).not.toHaveBeenCalled();
+
+    await act(async () => {
+      writes.jive.resolve({ data: null, error: null });
+      await jiveDone;
+    });
+
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: scoresKey });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ownVotesKey });
+  });
+
   it("refreshes the user's own votes after a vote", async () => {
     mockInsert({ error: null });
     const { invalidate, wrapper } = createWrapper();

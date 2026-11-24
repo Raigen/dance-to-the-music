@@ -1,8 +1,10 @@
 import { PostgrestError } from '@supabase/supabase-js';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import type { DbDanceScore } from '@/domain/mergeRecommendation';
 import { isPlausibleBpm, roundBpm } from '@/domain/tempo';
+import { applyVote } from '@/domain/votes';
 import { supabase } from '@/lib/supabase';
 
 import { queryKeys } from './keys';
@@ -97,28 +99,120 @@ export function useSubmitMeasurement() {
   });
 }
 
+const ownVoteRowSchema = z.object({ dance_slug: z.string() });
+
 /**
- * Casts a vote. The recording's dance scores are refreshed whether or not it
- * worked: after a failure (e.g. `AlreadyVotedError`) the cached scores may be
- * the ones that are out of date, and an optimistic update needs the real state.
- * The mutation stays pending until that refetch is done, so a button tied to
- * `isPending` doesn't flip back before the fresh scores are there.
+ * The slugs of the dances the signed-in user voted for on a recording.
+ * Empty without a session, and for an id that is not a UUID.
  */
-export function useSubmitVote() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: submitVote,
-    onSettled: (_data, _error, input) =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.recordings.scores(input.recordingId) }),
+export async function getOwnVotes(recordingId: string): Promise<string[]> {
+  if (!recordingIdSchema.safeParse(recordingId).success) return [];
+  // Reads the stored session; no network request.
+  const { data: auth, error: authError } = await supabase.auth.getSession();
+  if (authError) throw authError;
+  if (!auth.session) return [];
+  const { data, error } = await supabase
+    .from('dance_votes')
+    .select('dance_slug')
+    .eq('recording_id', recordingId)
+    .eq('user_id', auth.session.user.id);
+  if (error) throw error;
+  return z
+    .array(ownVoteRowSchema)
+    .parse(data)
+    .map((row) => row.dance_slug);
+}
+
+/** The dances the signed-in user voted for on a recording (see `getOwnVotes`). */
+export function useOwnVotes(recordingId: string) {
+  return useQuery({
+    queryKey: queryKeys.recordings.ownVotes(recordingId),
+    queryFn: () => getOwnVotes(recordingId),
   });
 }
 
-/** Withdraws a vote; refreshes the recording's dance scores like `useSubmitVote`. */
-export function useRemoveVote() {
+/**
+ * Changes the cached scores and own votes of a recording as if the vote change
+ * had been saved. Returns whether it changed anything, so a rollback only
+ * undoes what was applied.
+ */
+function applyVoteToCache(
+  queryClient: QueryClient,
+  { recordingId, danceSlug }: VoteInput,
+  delta: 1 | -1,
+): boolean {
+  const scoresKey = queryKeys.recordings.scores(recordingId);
+  const ownVotesKey = queryKeys.recordings.ownVotes(recordingId);
+  const ownVotes = queryClient.getQueryData<string[]>(ownVotesKey);
+  // Only count the change when it changes something, as far as we know.
+  if (ownVotes?.includes(danceSlug) === delta > 0) return false;
+  queryClient.setQueryData<DbDanceScore[]>(
+    scoresKey,
+    (scores) => scores && applyVote(scores, danceSlug, delta),
+  );
+  if (ownVotes) {
+    const others = ownVotes.filter((slug) => slug !== danceSlug);
+    queryClient.setQueryData(ownVotesKey, delta > 0 ? [...others, danceSlug] : others);
+  }
+  return true;
+}
+
+/**
+ * A vote mutation with an optimistic update: the recording's dance scores
+ * and the user's own votes change in the cache right away, and the change is
+ * undone when the write fails (e.g. `AlreadyVotedError`). Only this vote's
+ * change is undone, so another vote in flight keeps its optimistic state.
+ *
+ * Once the last vote write of the recording has settled, scores and own votes
+ * are refetched, since after a failure the cache may be the part that was
+ * out of date. Refetching earlier would replace the optimistic state of the
+ * votes still in flight. The mutation stays pending until that refetch is
+ * done, so a button tied to `isPending` doesn't flip back too early.
+ */
+function useVoteMutation(mutationFn: (input: VoteInput) => Promise<void>, delta: 1 | -1) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: removeVote,
-    onSettled: (_data, _error, input) =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.recordings.scores(input.recordingId) }),
+    mutationKey: queryKeys.mutations.votes,
+    mutationFn,
+    onMutate: async (input) => {
+      // A refetch already in flight would overwrite the optimistic change.
+      await Promise.all([
+        queryClient.cancelQueries({
+          queryKey: queryKeys.recordings.scores(input.recordingId),
+          exact: true,
+        }),
+        queryClient.cancelQueries({
+          queryKey: queryKeys.recordings.ownVotes(input.recordingId),
+          exact: true,
+        }),
+      ]);
+      return { applied: applyVoteToCache(queryClient, input, delta) };
+    },
+    onError: (_error, input, context) => {
+      if (context?.applied) applyVoteToCache(queryClient, input, delta > 0 ? -1 : 1);
+    },
+    onSettled: async (_data, _error, { recordingId }) => {
+      // This mutation still counts as pending here.
+      const inFlight = queryClient.isMutating({
+        mutationKey: queryKeys.mutations.votes,
+        predicate: (mutation) =>
+          (mutation.state.variables as VoteInput | undefined)?.recordingId === recordingId,
+      });
+      if (inFlight > 1) return;
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.recordings.scores(recordingId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.recordings.ownVotes(recordingId) }),
+      ]);
+    },
   });
+}
+
+/** Casts a vote, with an optimistic update (see `useVoteMutation`). */
+export function useSubmitVote() {
+  return useVoteMutation(submitVote, 1);
+}
+
+/** Withdraws a vote, with an optimistic update (see `useVoteMutation`). */
+export function useRemoveVote() {
+  return useVoteMutation(removeVote, -1);
 }

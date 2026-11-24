@@ -2,19 +2,12 @@ import { useMemo } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { useDances } from '@/api/dances';
+import { toDanceSections } from '@/components/danceSections';
 import { LoadingState } from '@/components/LoadingState';
 import { Screen } from '@/components/Screen';
 import { colors, fontSizes, spacing } from '@/components/theme';
-import type { Dance, DanceCategory } from '@/domain/dances';
+import type { Dance } from '@/domain/dances';
 import { tpmToBpm } from '@/domain/tempo';
-
-const CATEGORY_TITLES: Record<DanceCategory, string> = {
-  standard: 'Standard',
-  latin: 'Latein',
-  social: 'Gesellschaftstänze',
-};
-
-const CATEGORY_ORDER: readonly DanceCategory[] = ['standard', 'latin', 'social'];
 
 const NO_TEMPO = 'Tempo noch nicht hinterlegt';
 
@@ -24,16 +17,6 @@ const SPOKEN_TIME_SIGNATURES: Record<Dance['beatsPerBar'], string> = {
   3: 'Dreivierteltakt',
   4: 'Viervierteltakt',
 };
-
-type DanceSection = { title: string; data: Dance[] };
-
-/** Groups the dances by category, keeping their order within each category. */
-function toSections(dances: readonly Dance[]): DanceSection[] {
-  return CATEGORY_ORDER.map((category) => ({
-    title: CATEGORY_TITLES[category],
-    data: dances.filter((dance) => dance.category === category),
-  })).filter((section) => section.data.length > 0);
-}
 
 /** One decimal place at most, with a German decimal comma. */
 function formatTempo(value: number): string {
@@ -80,7 +63,7 @@ function DanceRow({ dance }: { dance: Dance }) {
 
 export default function DancesScreen() {
   const { data: dances } = useDances();
-  const sections = useMemo(() => (dances ? toSections(dances) : []), [dances]);
+  const sections = useMemo(() => (dances ? toDanceSections(dances) : []), [dances]);
 
   if (!dances) {
     return (

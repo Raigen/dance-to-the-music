@@ -21,7 +21,7 @@ export interface Recording {
 
 // Postgres accepts any 8-4-4-4-12 hex string as `uuid`; `z.uuid()` would also
 // demand the RFC version and variant bits, which hand-written seed ids lack.
-const recordingIdSchema = z.guid();
+export const recordingIdSchema = z.guid();
 
 // TODO(T-212): derive the row type from the generated `Database` type.
 const recordingRowSchema = z

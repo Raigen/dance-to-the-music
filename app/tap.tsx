@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   type AccessibilityActionEvent,
@@ -17,6 +17,9 @@ import { isPlausibleBpm, MAX_PLAUSIBLE_BPM, MIN_PLAUSIBLE_BPM, roundBpm } from '
 
 /** Screen readers hear the live BPM only every this many taps. */
 const ANNOUNCE_EVERY_TAPS = 4;
+
+/** Presses closer than this are one tap (faster than any plausible tempo). */
+const MIN_TAP_GAP_MS = 100;
 
 const PAUSE_SECONDS = MAX_INTERVAL_MS / 1000;
 
@@ -47,6 +50,9 @@ export default function TapScreen() {
   const params = useLocalSearchParams<TapParams>();
   const meter = (Array.isArray(params.meter) ? params.meter[0] : params.meter) ?? 'unknown';
 
+  // The ref holds the series for the handlers, so two presses between renders
+  // both count; the state mirrors it for rendering.
+  const tapsRef = useRef<number[]>([]);
   const [taps, setTaps] = useState<number[]>([]);
   const [announced, setAnnounced] = useState<string | undefined>(undefined);
 
@@ -56,16 +62,25 @@ export default function TapScreen() {
 
   const tap = () => {
     const now = Date.now();
-    const last = taps.at(-1);
+    const previous = tapsRef.current;
+    const last = previous.at(-1);
+    // One physical tap can reach us twice (touch plus screen reader action).
+    if (last !== undefined && now - last < MIN_TAP_GAP_MS) return;
     // A long pause starts a new series, so the tap count matches the BPM.
     const continues = last !== undefined && now - last <= MAX_INTERVAL_MS;
-    const next = continues ? [...taps, now] : [now];
+    const next = continues ? [...previous, now] : [now];
+    tapsRef.current = next;
     setTaps(next);
     if (!continues) setAnnounced(undefined);
 
     const nextBpm = bpmFromTaps(next);
     if (nextBpm !== null && next.length % ANNOUNCE_EVERY_TAPS === 0) {
-      const message = `${Math.round(nextBpm)} Schläge pro Minute`;
+      // The tap count keeps the text changing, so Android's live region speaks
+      // again even when the tempo stays the same.
+      const tempo = isPlausibleBpm(nextBpm)
+        ? `${Math.round(nextBpm)} Schläge pro Minute`
+        : TAP_TEXTS.outOfRange;
+      const message = `${tempo}, ${tapCountLabel(next.length)}`;
       setAnnounced(message);
       // Android reads the live region below; iOS has none.
       if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(message);
@@ -73,11 +88,13 @@ export default function TapScreen() {
   };
 
   // Screen readers activate instead of touching, so count that as a tap too.
+  // With a custom `activate` action, VoiceOver and TalkBack send no touch.
   const onAccessibilityAction = (event: AccessibilityActionEvent) => {
     if (event.nativeEvent.actionName === 'activate') tap();
   };
 
   const reset = () => {
+    tapsRef.current = [];
     setTaps([]);
     setAnnounced(undefined);
   };

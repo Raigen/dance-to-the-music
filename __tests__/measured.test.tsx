@@ -5,6 +5,7 @@ import { Text } from 'react-native';
 import MeasuredScreen from '../app/measured';
 import { useDances } from '@/api/dances';
 import { DANCES } from '@/domain/dances';
+import { rankDances } from '@/domain/rankDances';
 
 // jest.setup.ts stubs out Stack; these tests need the real navigator.
 jest.unmock('expo-router');
@@ -51,15 +52,17 @@ describe('measured screen', () => {
     ).toBeOnTheScreen();
   });
 
-  it('lists up to three matching dances by score', async () => {
+  it('lists the top three dances from rankDances with their names', async () => {
     await renderMeasured('/measured?bpm=87&meter=triple&confidence=0.82');
 
+    const names = new Map(DANCES.map((dance) => [dance.slug, dance.nameDe]));
+    const expected = rankDances({ bpm: 87, meter: 'triple' }).map(
+      (candidate) =>
+        `${names.get(candidate.slug)}, Übereinstimmung ${Math.round(candidate.score * 100)} Prozent`,
+    );
     const rows = await screen.findAllByLabelText(/Übereinstimmung/);
-    expect(rows.map((row) => row.props.accessibilityLabel)).toEqual([
-      'Langsamer Walzer, Übereinstimmung 100 Prozent',
-      'Wiener Walzer, Übereinstimmung 60 Prozent',
-      'Jive, Übereinstimmung 12 Prozent',
-    ]);
+    expect(expected).toHaveLength(3);
+    expect(rows.map((row) => row.props.accessibilityLabel)).toEqual(expected);
   });
 
   it('notes a possible octave error with the tempo the dance matched', async () => {

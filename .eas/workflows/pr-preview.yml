@@ -4,6 +4,17 @@ run_name: 'PR preview #${{ github.event.pull_request.number }}'
 on:
   pull_request:
     branches: ['main']
+    # Only code and config that end up in the app; docs-only PRs skip the update.
+    paths:
+      - app/**
+      - src/**
+      - assets/**
+      - app.json
+      - eas.json
+      - package.json
+      - package-lock.json
+      - tsconfig.json
+      - .eas/workflows/pr-preview.yml
 
 jobs:
   publish_preview:
@@ -12,7 +23,8 @@ jobs:
     environment: preview
     params:
       platform: android
-      branch: pr-${{ github.event.pull_request.number }}
+      # Same name as the git branch, so cleanup-preview-updates.yml can delete it.
+      branch: ${{ github.event.pull_request.head.ref }}
       message: ${{ github.event.pull_request.title }}
 
   comment:

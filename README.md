@@ -86,15 +86,17 @@ Or start it in the Expo dashboard under the project's Workflows (needs the GitHu
 
 ### PR preview updates (QR code)
 
-Every pull request to `main` runs `.eas/workflows/pr-preview.yml`: it publishes the PR's JavaScript as an [EAS Update](https://docs.expo.dev/eas-update/introduction/) (Android, update branch `pr-<number>`) and posts a comment with a QR code on the PR. Scan it with the phone camera and the development build opens the PR's code; no dev server or checkout needed.
+Every pull request to `main` that changes app code or config runs `.eas/workflows/pr-preview.yml`: it publishes the PR's JavaScript as an [EAS Update](https://docs.expo.dev/eas-update/introduction/) (Android, on an update branch named like the git branch) and posts a comment with a QR code on the PR. Scan it with the phone camera and the development build opens the PR's code; no dev server or checkout needed. Docs-only PRs skip it. When the git branch is deleted, `.eas/workflows/cleanup-preview-updates.yml` deletes its update branch.
 
 One-time setup:
 
 1. Link the GitHub repo to the Expo project (Expo dashboard → project settings → GitHub). Without it, EAS Workflows neither sees pull requests nor can comment on them.
-2. Create the app's environment variables for the `preview` environment (Expo dashboard → Environment variables, or `npx eas-cli env:create --environment preview`): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, optionally `EXPO_PUBLIC_ANALYZER`. The update is bundled in the cloud, so it does not see your local `.env`; without them the app stops at start with "Invalid environment variables". Until Supabase is hosted (#75), use your PC's LAN address (for example `http://192.168.1.20:54321`), with `npm run db:start` running and the phone on the same Wi-Fi.
+2. Create the app's environment variables for the `preview` environment (Expo dashboard → Environment variables, or `npx eas-cli env:create --environment preview`): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, optionally `EXPO_PUBLIC_ANALYZER`. Set their visibility to **Plain text** or **Sensitive**, not **Secret**: secret values are not readable when the bundle is built. `EXPO_PUBLIC_*` values end up in the app, so only put public values there (the anon key, never the service role key). The update is bundled in the cloud, so it does not see your local `.env`; without them the app stops at start with "Invalid environment variables".
 3. Install a development build that contains `expo-updates` (any build made after this change).
 
-An update only runs on a build with the same runtime version (`runtimeVersion.policy: appVersion`, so `version` in `app.json`). A PR that adds a native dependency or changes native config in `app.json` needs a new development build; bump `version` in that PR so old builds don't load an incompatible update.
+Until Supabase is hosted (#75), point `EXPO_PUBLIC_SUPABASE_URL` at your PC's LAN address (for example `http://192.168.1.20:54321`): `npm run db:start` running, port 54321 allowed through the PC's firewall, phone on the same Wi-Fi. Plain `http://` only works in the development build; `preview` and `production` builds block cleartext traffic on Android.
+
+An update only opens on a build with the same runtime version. It uses `runtimeVersion.policy: fingerprint`, a hash of the native parts of the project (native dependencies, native config in `app.json`). When a PR changes those, its update needs a new development build; an older build reports that no compatible update was found instead of crashing.
 
 ### Build locally (WSL)
 

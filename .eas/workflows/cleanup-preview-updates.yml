@@ -1,0 +1,13 @@
+name: Clean up preview updates
+
+# Deletes the EAS Update branch that pr-preview.yml published for a git branch once that branch is deleted.
+on:
+  ref_delete:
+    branches: ['*', '!main']
+
+jobs:
+  delete_update_branch:
+    name: Delete update branch
+    type: branch-delete
+    params:
+      branch_name: ${{ github.ref_name }}

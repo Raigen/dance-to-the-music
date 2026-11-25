@@ -17,6 +17,21 @@ on:
       - .eas/workflows/pr-preview.yml
 
 jobs:
+  fingerprint:
+    name: Fingerprint
+    type: fingerprint
+    # Same environment as the development build profile, so the hash matches its builds.
+    environment: development
+
+  get_dev_build:
+    name: Find development build for this fingerprint
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: android
+      profile: development
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+
   publish_preview:
     name: Publish PR preview update
     type: update
@@ -27,11 +42,23 @@ jobs:
       branch: ${{ github.event.pull_request.head.ref }}
       message: ${{ github.event.pull_request.title }}
 
-  comment:
-    name: Post QR code to PR
-    needs: [publish_preview]
+  comment_with_build:
+    name: Post QR code and development build to PR
+    needs: [publish_preview, get_dev_build]
+    if: ${{ needs.get_dev_build.outputs.build_id }}
     type: github-comment
     params:
-      message: 'Preview update for this PR is ready. Scan the QR code with the Android development build to open it.'
+      message: 'Preview update for this PR is ready. Scan the QR code with the development build listed below (it has the same native fingerprint); install it first if your phone has an older one.'
+      build_ids:
+        - ${{ needs.get_dev_build.outputs.build_id }}
+      deployment_ids: []
+
+  comment_without_build:
+    name: Post QR code to PR (no matching development build)
+    needs: [fingerprint, publish_preview, get_dev_build]
+    if: ${{ !needs.get_dev_build.outputs.build_id }}
+    type: github-comment
+    params:
+      message: 'Preview update for this PR is ready, but no development build on EAS has its native fingerprint (`${{ needs.fingerprint.outputs.android_fingerprint_hash }}`). Run `.eas/workflows/build-android.yml` with profile `development` on this branch, then scan the QR code with that build.'
       build_ids: []
       deployment_ids: []

@@ -43,7 +43,8 @@ describe('tabs', () => {
   it('opens the listen tab on start', async () => {
     const router = await renderRouter(appRoutes, { initialUrl: '/' });
 
-    expect(await screen.findByRole('header', { name: 'Hören' })).toBeOnTheScreen();
+    // The tab navigator's header title has role "heading".
+    expect(await screen.findByRole('heading', { name: 'Hören' })).toBeOnTheScreen();
     expect(router.getPathname()).toBe('/listen');
   });
 
@@ -67,18 +68,30 @@ describe('tabs', () => {
 });
 
 describe('stack routes', () => {
-  it.each([
-    ['/recording/42', 'Lied'],
-    ['/measured', 'Messergebnis'],
-    ['/tap', 'Tempo tippen'],
-  ])('opens %s with title "%s"', async (path, title) => {
-    const router = await renderRouter(appRoutes, { initialUrl: path });
+  // The native stack header is not rendered in tests, so look for screen content.
+  it('opens /measured (invalid-measurement state without params)', async () => {
+    const router = await renderRouter(appRoutes, { initialUrl: '/measured' });
 
-    expect(await screen.findByRole('header', { name: title })).toBeOnTheScreen();
-    expect(router.getPathname()).toBe(path);
+    expect(await screen.findByText('Messung ungültig.')).toBeOnTheScreen();
+    expect(router.getPathname()).toBe('/measured');
   });
 
-  // The native stack header is not rendered in tests, so look for the form.
+  it('opens /tap', async () => {
+    const router = await renderRouter(appRoutes, { initialUrl: '/tap' });
+
+    expect(await screen.findByRole('button', { name: 'Im Takt tippen' })).toBeOnTheScreen();
+    expect(router.getPathname()).toBe('/tap');
+  });
+
+  // The native stack header is not rendered in tests, so look for screen content.
+  // "42" is no UUID, so the screen shows its not-found state without querying.
+  it('opens /recording/[id] (not-found state for a non-UUID id)', async () => {
+    const router = await renderRouter(appRoutes, { initialUrl: '/recording/42' });
+
+    expect(await screen.findByRole('header', { name: 'Lied nicht gefunden' })).toBeOnTheScreen();
+    expect(router.getPathname()).toBe('/recording/42');
+  });
+
   it('opens /recording/new with the song form', async () => {
     const router = await renderRouter(appRoutes, { initialUrl: '/recording/new' });
 

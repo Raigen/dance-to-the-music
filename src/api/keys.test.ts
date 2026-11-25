@@ -21,6 +21,8 @@ describe('queryKeys', () => {
       queryKeys.recordings.scores('r2'),
       queryKeys.recordings.tempo('r1'),
       queryKeys.recordings.tempo('r2'),
+      queryKeys.recordings.ownVotes('r1'),
+      queryKeys.recordings.ownVotes('r2'),
       queryKeys.dances.all,
       queryKeys.session,
     ];
@@ -29,13 +31,14 @@ describe('queryKeys', () => {
     expect(new Set(serialized).size).toBe(keys.length);
   });
 
-  it('invalidating a recording also invalidates its scores and tempo, but not other recordings', async () => {
+  it('invalidating a recording also invalidates its scores, tempo and own votes, but not other recordings', async () => {
     // gcTime: Infinity keeps the cache from scheduling garbage-collection timers.
     const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
     const keys = [
       queryKeys.recordings.byId('r1'),
       queryKeys.recordings.scores('r1'),
       queryKeys.recordings.tempo('r1'),
+      queryKeys.recordings.ownVotes('r1'),
       queryKeys.recordings.byId('r2'),
       queryKeys.recordings.search('r1'),
     ];
@@ -44,6 +47,6 @@ describe('queryKeys', () => {
     await client.invalidateQueries({ queryKey: queryKeys.recordings.byId('r1') });
 
     const invalidated = keys.map((key) => client.getQueryState(key)?.isInvalidated);
-    expect(invalidated).toEqual([true, true, true, false, false]);
+    expect(invalidated).toEqual([true, true, true, true, false, false]);
   });
 });

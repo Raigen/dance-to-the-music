@@ -1,8 +1,8 @@
 const MS_PER_MINUTE = 60_000;
 /** Fewest taps (within one series) needed for a tempo. */
-const MIN_TAPS = 4;
+export const MIN_TAPS = 4;
 /** A gap longer than this starts a new tap series. */
-const MAX_INTERVAL_MS = 2_000;
+export const MAX_INTERVAL_MS = 2_000;
 /** Intervals further than this share away from the median are outliers. */
 const MAX_OUTLIER_DEVIATION = 0.25;
 

@@ -4,17 +4,31 @@ run_name: 'PR preview #${{ github.event.pull_request.number }}'
 on:
   pull_request:
     branches: ['main']
-    # Only code and config that end up in the app; docs-only PRs skip the update.
+    types: [opened, reopened, synchronize, ready_for_review]
+    # Draft PRs don't publish updates or start builds.
+    if: ${{ !github.event.pull_request.draft }}
+    # Files that end up in the JS bundle or the native fingerprint; docs-only PRs skip the run.
+    # Extend this list when adding such files (for example babel/metro config, config plugins, patches).
     paths:
       - app/**
       - src/**
       - assets/**
+      - plugins/**
+      - patches/**
       - app.json
       - eas.json
       - package.json
       - package-lock.json
       - tsconfig.json
+      - babel.config.js
+      - metro.config.js
       - .eas/workflows/pr-preview.yml
+
+# One run per PR at a time, so a second push finds the first push's build instead of starting another one.
+# Runs are queued, not cancelled, so a running build is never thrown away.
+concurrency:
+  group: pr-preview-${{ github.event.pull_request.number }}
+  cancel_in_progress: false
 
 jobs:
   fingerprint:
@@ -31,17 +45,7 @@ jobs:
       platform: android
       profile: development
       fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
-      # Another push to this PR may already be building it.
       wait_for_in_progress: true
-
-  build_dev:
-    name: Build development build (none matches this fingerprint)
-    needs: [get_dev_build]
-    if: ${{ !needs.get_dev_build.outputs.build_id }}
-    type: build
-    params:
-      platform: android
-      profile: development
 
   publish_preview:
     name: Publish PR preview update
@@ -53,25 +57,67 @@ jobs:
       branch: ${{ github.event.pull_request.head.ref }}
       message: ${{ github.event.pull_request.title }}
 
-  comment:
-    name: Post QR code and development build to PR
-    needs: [publish_preview, get_dev_build]
-    after: [build_dev]
-    if: ${{ needs.get_dev_build.outputs.build_id || after.build_dev.status == 'success' }}
+  # A matching development build exists: one comment with the update QR and the build.
+  comment_with_build:
+    name: Post update and development build
+    needs: [publish_preview]
+    after: [get_dev_build]
+    if: ${{ after.get_dev_build.outputs.build_id }}
     type: github-comment
     params:
-      message: 'Preview update for this PR is ready. Scan the update QR code with the development build listed below (it has the same native fingerprint); install that build first if your phone has a different one.'
+      message: 'Preview update for this PR is ready. Open it with the development build listed below (same native fingerprint); install that build first if your phone has a different one.'
       build_ids:
-        - ${{ needs.get_dev_build.outputs.build_id || after.build_dev.outputs.build_id }}
+        - ${{ after.get_dev_build.outputs.build_id }}
+      deployment_ids: []
+
+  # No matching build: post the update QR right away, the build follows in its own comment.
+  comment_update_building:
+    name: Post update (development build in progress)
+    needs: [publish_preview]
+    after: [get_dev_build]
+    if: ${{ after.get_dev_build.status == 'success' && !after.get_dev_build.outputs.build_id }}
+    type: github-comment
+    params:
+      message: 'Preview update for this PR is ready. No development build matches its native fingerprint yet, so one is being built on EAS; it will be posted in a separate comment when it is done.'
+      build_ids: []
+      deployment_ids: []
+
+  comment_update_lookup_failed:
+    name: Post update (development build lookup failed)
+    needs: [publish_preview]
+    after: [get_dev_build]
+    if: ${{ after.get_dev_build.status != 'success' }}
+    type: github-comment
+    params:
+      message: 'Preview update for this PR is ready, but the matching development build could not be determined. Check the workflow run on expo.dev.'
+      build_ids: []
+      deployment_ids: []
+
+  # Only builds once the update is published, so a failing update doesn't spend a build.
+  build_dev:
+    name: Build development build
+    needs: [get_dev_build, publish_preview]
+    if: ${{ !needs.get_dev_build.outputs.build_id }}
+    type: build
+    params:
+      platform: android
+      profile: development
+
+  comment_new_build:
+    name: Post new development build
+    needs: [build_dev]
+    type: github-comment
+    params:
+      message: 'Development build for this PR is ready. Install it, then open the preview update from the comment above.'
+      build_ids:
+        - ${{ needs.build_dev.outputs.build_id }}
+      update_group_ids: []
       deployment_ids: []
 
   comment_build_failed:
-    name: Post QR code to PR (development build failed)
-    needs: [publish_preview, get_dev_build]
+    name: Post failed development build
     after: [build_dev]
-    if: ${{ !needs.get_dev_build.outputs.build_id && after.build_dev.status != 'success' }}
+    if: ${{ after.build_dev.status == 'failure' }}
     type: github-comment
     params:
-      message: 'Preview update for this PR is ready, but no development build matches its native fingerprint and building one failed. Check the workflow run on expo.dev.'
-      build_ids: []
-      deployment_ids: []
+      payload: 'Building a development build for this PR failed. Check the workflow run on expo.dev.'

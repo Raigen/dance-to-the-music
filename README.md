@@ -86,17 +86,27 @@ Or start it in the Expo dashboard under the project's Workflows (needs the GitHu
 
 ### PR preview updates (QR code)
 
-Every pull request to `main` that changes app code or config runs `.eas/workflows/pr-preview.yml`: it publishes the PR's JavaScript as an [EAS Update](https://docs.expo.dev/eas-update/introduction/) (Android, on an update branch named like the git branch) and posts a comment with a QR code on the PR. Scan it with the phone camera and the development build opens the PR's code; no dev server or checkout needed. The workflow also computes the PR's native fingerprint and looks up a `development` build on EAS with the same fingerprint. If there is none (the PR changes native code, or no EAS dev build exists yet), it builds one on EAS first, so the comment waits for that build (about 30 minutes) and then lists it with its own install QR code next to the update. Only builds made on EAS count: local `--local` builds are not registered there. Each such build counts against the EAS plan's build quota. Docs-only PRs skip it. When the git branch is deleted, `.eas/workflows/cleanup-preview-updates.yml` deletes its update branch.
+Every non-draft pull request to `main` that changes app code or config runs `.eas/workflows/pr-preview.yml` (docs-only PRs skip it; extend its `paths` list when adding files such as a babel/metro config, config plugins or patches):
+
+1. It publishes the PR's JavaScript as an [EAS Update](https://docs.expo.dev/eas-update/introduction/) (Android, on an update branch named like the git branch).
+2. It computes the PR's native fingerprint and looks for an Android `development` build on EAS with the same fingerprint.
+3. If one exists, a single PR comment shows the update QR code next to that build. If none exists (the PR changes native code, or the last matching build expired), the update QR is posted right away and a new development build is started on EAS; a second comment lists it when it is done (about 30 minutes, longer in the free queue).
+
+Scan the update QR with the phone camera and the development build opens the PR's code; no dev server or checkout needed. Runs for the same PR are queued, so a quick second push reuses the first push's build instead of starting another one. When the git branch is deleted, `.eas/workflows/cleanup-preview-updates.yml` deletes its update branch.
 
 One-time setup:
 
 1. Link the GitHub repo to the Expo project (Expo dashboard → project settings → GitHub). Without it, EAS Workflows neither sees pull requests nor can comment on them.
 2. Create the app's environment variables for the `preview` environment (Expo dashboard → Environment variables, or `npx eas-cli env:create --environment preview`): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, optionally `EXPO_PUBLIC_ANALYZER`. Set their visibility to **Plain text** or **Sensitive**, not **Secret**: secret values are not readable when the bundle is built. `EXPO_PUBLIC_*` values end up in the app, so only put public values there (the anon key, never the service role key). The update is bundled in the cloud, so it does not see your local `.env`; without them the app stops at start with "Invalid environment variables".
-3. Install a development build that contains `expo-updates` (any build made after this change).
+3. The Android keystore must exist on EAS, because builds in a workflow cannot create it (see "Build in the cloud" above). It does once one EAS Android build has succeeded.
+
+No manual development build is needed: the first PR after this change has a new fingerprint, so its run builds one and posts it on the PR. Install that build and use it for later PRs until a PR changes native code.
 
 Until Supabase is hosted (#75), point `EXPO_PUBLIC_SUPABASE_URL` at your PC's LAN address (for example `http://192.168.1.20:54321`): `npm run db:start` running, port 54321 allowed through the PC's firewall, phone on the same Wi-Fi. Plain `http://` only works in the development build; `preview` and `production` builds block cleartext traffic on Android.
 
-An update only opens on a build with the same runtime version. It uses `runtimeVersion.policy: fingerprint`, a hash of the native parts of the project (native dependencies, native config in `app.json`). When a PR changes those, its update needs a new development build; an older build reports that no compatible update was found instead of crashing.
+An update only opens on a build with the same runtime version. It uses `runtimeVersion.policy: fingerprint`, a hash of the native parts of the project (native dependencies, native config in `app.json`). When a PR changes those, its update needs a new development build; an older build reports that no compatible update was found instead of crashing. On the first run, check that the found or new build's runtime version on expo.dev equals the update's runtime version.
+
+**Cost:** only builds made on EAS are found (local `--local` builds are not registered there). Every new development build counts against the EAS plan's build quota, and internal builds expire on EAS (the first one here had a 14-day expiry), after which the next PR builds again. If the quota gets tight, delete the `build_dev`, `comment_new_build` and `comment_build_failed` jobs; the update QR and the lookup keep working.
 
 ### Build locally (WSL)
 

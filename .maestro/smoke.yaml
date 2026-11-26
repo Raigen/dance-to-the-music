@@ -1,0 +1,33 @@
+# Smoke test: search a seeded song, see its recommendation, cast a vote.
+# Needs the seed data (`npm run db:reset`). See "E2E smoke test" in the README.
+appId: de.falkentavio.dancetothemusic
+name: Search, recommendation and vote
+tags:
+  - smoke
+---
+- runFlow: subflows/launch.yaml
+- tapOn: Suchen
+- tapOn:
+    id: search-input
+- inputText: 'Demo: Kaiserball'
+- hideKeyboard
+- tapOn: 'Demo: Kaiserball'
+
+# Recommendation (seed: 5 votes for Viennese Waltz, so it is verified).
+- extendedWaitUntil:
+    visible: Empfehlung
+    timeout: 15000
+- assertVisible: 'Wiener Walzer, Übereinstimmung .*'
+
+# Vote. The thumb is disabled until the own votes have loaded.
+- scrollUntilVisible:
+    element: Wiener Walzer passt
+- extendedWaitUntil:
+    visible:
+      text: Wiener Walzer passt
+      enabled: true
+    timeout: 10000
+- tapOn: Wiener Walzer passt
+- extendedWaitUntil:
+    visible: 'Deine Stimme · .*'
+    timeout: 10000

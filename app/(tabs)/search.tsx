@@ -176,6 +176,7 @@ function SearchField({
         placeholder="Titel oder Interpret"
         placeholderTextColor={colors.textMuted}
         accessibilityLabel="Lied suchen"
+        testID="search-input"
         autoCorrect={false}
         returnKeyType="search"
       />

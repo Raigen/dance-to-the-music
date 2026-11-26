@@ -135,6 +135,45 @@ A development build then needs the dev server: run `npm start` on the PC and ope
 
 Cloud and local EAS builds share the keystore stored on EAS, so they can replace each other. Installing a build signed with a different key (for example a debug build from `npx expo run:android`) fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; uninstall the app first (`adb uninstall de.falkentavio.dancetothemusic`).
 
+## E2E smoke test (Maestro)
+
+Two [Maestro](https://maestro.dev) flows in `.maestro/` click through the app on a real device, an Android emulator or the iOS simulator. They run locally only, not in CI.
+
+| Flow                   | What it checks                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------- |
+| `.maestro/smoke.yaml`  | Search "Demo: Kaiserball" → open it → recommendation "Wiener Walzer" is shown → vote for it       |
+| `.maestro/listen.yaml` | "Zuhören" with the mock analyzer → the measured result with matching dances is shown (about 15 s) |
+
+`.maestro/subflows/launch.yaml` is shared by both: it clears the app data (so each run is a new anonymous user who can vote) and opens the development build on the dev server.
+
+Prerequisites:
+
+- The [Maestro CLI](https://docs.maestro.dev/getting-started/installing-maestro) (needs Java 17+). On Windows, install it in WSL or with the Windows instructions; it uses `adb` to reach the device.
+- A **development build** installed on the device or emulator (see "Native builds" above).
+- Local Supabase with the seed data, and `.env` pointing at it with `EXPO_PUBLIC_ANALYZER=mock`:
+
+```bash
+npm run db:start
+npm run db:reset   # fresh seed data
+npm start          # dev server on port 8081
+```
+
+On Android, forward the dev server and Supabase ports to the device, so `127.0.0.1` in the app reaches your PC (the default `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` then works on a phone too):
+
+```bash
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:54321 tcp:54321
+```
+
+Run the flows:
+
+```bash
+maestro test .maestro/                # both flows
+maestro test .maestro/smoke.yaml      # one flow
+```
+
+The flows load the app from `http://127.0.0.1:8081`. For another dev server address, pass it URL-encoded: `maestro test -e METRO_URL=http%3A%2F%2F192.168.1.20%3A8081 .maestro/`. Each smoke run adds one vote for "Demo: Kaiserball"; `npm run db:reset` removes them.
+
 ## Folder structure
 
 ```

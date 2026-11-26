@@ -1,0 +1,18 @@
+# Starts the development build with a fresh state and loads the JS bundle
+# from the dev server. Used by the flows in .maestro/, not run on its own.
+appId: de.falkentavio.dancetothemusic
+env:
+  # URL-encoded dev server address. 127.0.0.1 needs `adb reverse tcp:8081 tcp:8081`
+  # on Android; the iOS simulator reaches it directly.
+  METRO_URL: ${METRO_URL || "http%3A%2F%2F127.0.0.1%3A8081"}
+---
+# Wipes the app data, so every run signs in as a new anonymous user
+# and can cast its vote.
+- clearState
+# The flags keep the dev menu, its onboarding and its floating button
+# from covering the app.
+- openLink: exp+dance-to-the-music://expo-development-client/?url=${METRO_URL}&disableOnboarding=1&disableAutoLaunch=1&disableFab=1
+# The first start bundles the whole app, which can take a while.
+- extendedWaitUntil:
+    visible: Suchen
+    timeout: 120000

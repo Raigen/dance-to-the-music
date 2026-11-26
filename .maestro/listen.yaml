@@ -8,9 +8,10 @@ tags:
 - runFlow: subflows/launch.yaml
 - tapOn: Zuhören
 - assertVisible: Ich höre zu …
-# The mock answers after 15 seconds.
+# The mock answers after 15 seconds. clearState restarts the app, so this is
+# the first MOCK_RESULTS entry (Slow Waltz), which has matching dances.
 - extendedWaitUntil:
     visible: Passende Tänze
     timeout: 30000
 - assertVisible: Messergebnis
-- assertVisible: BPM
+- assertVisible: '\d+ Schläge pro Minute.*'

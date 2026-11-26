@@ -137,7 +137,7 @@ Cloud and local EAS builds share the keystore stored on EAS, so they can replace
 
 ## E2E smoke test (Maestro)
 
-Two [Maestro](https://maestro.dev) flows in `.maestro/` click through the app on a real device, an Android emulator or the iOS simulator. They run locally only, not in CI.
+Two [Maestro](https://maestro.dev) flows in `.maestro/` click through the app on an Android phone or emulator. They run locally only, not in CI. Android is the tested path; the flows should work on the iOS simulator as well (it reaches `127.0.0.1` without `adb reverse`), but there is no iOS development build yet (#76).
 
 | Flow                   | What it checks                                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------------------------- |

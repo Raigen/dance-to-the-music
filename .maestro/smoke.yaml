@@ -11,7 +11,8 @@ tags:
     id: search-input
 - inputText: 'Demo: Kaiserball'
 - hideKeyboard
-- tapOn: 'Demo: Kaiserball'
+# The row's accessibility label; the bare title also matches the search field.
+- tapOn: 'Demo: Kaiserball von .*'
 
 # Recommendation (seed: 5 votes for Viennese Waltz, so it is verified).
 - extendedWaitUntil:

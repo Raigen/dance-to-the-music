@@ -54,7 +54,7 @@ The first start downloads several Docker images and can take a few minutes.
 | `npm run db:reset`                    | Recreate the local DB from migrations + seed                  |
 | `npm run db:test`                     | Run the pgTAP tests in `supabase/tests/`                      |
 | `npm run db:types`                    | Regenerate `src/lib/database.types.ts` from the local DB      |
-| `npm run db:types:check`              | Fail when the committed DB types differ from the schema       |
+| `npm run db:types:check`              | Regenerate types, fail on a diff (new file stays in place)    |
 | `npm run build:android:dev:local`     | Local development build → `builds/dev.apk`                    |
 | `npm run build:android:preview:local` | Local preview build → `builds/preview.apk`                    |
 | `npm run build:android:prod:local`    | Local production build → `builds/prod.aab`                    |

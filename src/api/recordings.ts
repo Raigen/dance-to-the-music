@@ -29,8 +29,10 @@ type RecordingRow = Pick<
   'id' | 'isrc' | 'title' | 'artist' | 'version_label' | 'duration_ms'
 >;
 
-// `satisfies` ties the schema to the generated types: a renamed or retyped
-// column fails the type check instead of the parse at runtime.
+// `satisfies` ties the schema to the generated types: a renamed column, or
+// one the schema reads more loosely than the database, fails the type check.
+// A schema stricter than the database (e.g. a column that became nullable)
+// still only fails the parse at runtime.
 const recordingRowSchema = (
   z.object({
     id: recordingIdSchema,

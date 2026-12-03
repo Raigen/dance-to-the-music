@@ -35,7 +35,7 @@ The first start downloads several Docker images and can take a few minutes.
 
 ## Hosted E2E Supabase project
 
-The Maestro E2E runs on EAS run on an emulator in Expo's cloud, which cannot reach a local Supabase. They use a separate hosted Supabase project that only E2E runs use: `https://ptzhgsknxzheocktigfa.supabase.co` (free plan). It never holds production data, and production (#75) gets its own project.
+The Maestro E2E tests run on an emulator in Expo's cloud (EAS), which cannot reach a local Supabase. They use a separate hosted Supabase project that only E2E runs use: `https://ptzhgsknxzheocktigfa.supabase.co` (free plan). It never holds production data, and production (#75) gets its own project.
 
 **Apply migrations and seed** (first time, and again after every new migration or seed change):
 
@@ -44,13 +44,13 @@ npx supabase login        # once per machine, opens the browser
 npm run db:push:e2e       # links the E2E project, then pushes migrations + supabase/seed.sql
 ```
 
-The script links the project by its ref first, so it always targets the E2E project, even if another project was linked before. `supabase link` asks for the project's database password (Supabase dashboard → Project Settings → Database); set `SUPABASE_DB_PASSWORD` to skip the prompt. `db push` only applies migrations the project does not have yet. The seed is idempotent (`on conflict` everywhere), and the CLI re-runs it only when `seed.sql` changed, so the command is safe to repeat. Do not run it against any other project: the seed adds demo users and "Demo:" recordings.
+The script links the project by its ref first, so it always targets the E2E project, even if another project was linked before. `supabase link` asks for the project's database password (Supabase dashboard → Project Settings → Database); set `SUPABASE_DB_PASSWORD` to skip the prompt. `db push` only applies migrations the project does not have yet. The seed may run again, which is safe because it is idempotent (`on conflict` everywhere), so the command can be repeated. If the push fails on a permissions error, check the seed's insert into `auth.users` first. Do not run it against any other project: the seed adds demo users and "Demo:" recordings.
 
 **Data is not reset per run.** Votes and anonymous users from E2E runs accumulate, so flows must not depend on exact vote counts. To start clean, reset the database in the dashboard (or `npx supabase db reset --linked`, which deletes everything) and run `npm run db:push:e2e` again.
 
 **Auth:** anonymous sign-ins must be enabled in the project (Dashboard → Authentication → Sign In / Providers → "Allow anonymous sign-ins"). `supabase/config.toml` only configures the local stack.
 
-**App config:** the `e2e` build profile in `eas.json` uses the EAS environment `development`, which holds `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (the project's publishable key) and `EXPO_PUBLIC_ANALYZER=mock`. Custom EAS environments (such as a dedicated `e2e`) need a paid Expo plan, `preview` holds the LAN URL for PR previews, and `production` is reserved for #75. Development builds load their JavaScript from Metro or an update, so these values do not affect them. To set them (visibility plain text: both values are public and end up in the app):
+**App config:** the `e2e` build profile in `eas.json` uses the EAS environment `development`, which holds `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (the project's publishable key) and `EXPO_PUBLIC_ANALYZER=mock`. Custom EAS environments (such as a dedicated `e2e`) need a paid Expo plan, `preview` holds the LAN URL for PR previews, and `production` is reserved for #75. Development builds load their JavaScript from Metro, so these values do not affect them. Do not publish an EAS Update with `--environment development` (the PR preview updates use `preview`): it would inline the E2E project and `mock`. To set them (visibility plain text: both values are public and end up in the app):
 
 ```bash
 npx eas-cli env:set --environment development --visibility plaintext --name EXPO_PUBLIC_SUPABASE_URL --value https://ptzhgsknxzheocktigfa.supabase.co

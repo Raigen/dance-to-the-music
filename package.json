@@ -22,6 +22,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
+    "db:types": "node scripts/gen-db-types.mjs",
+    "db:types:check": "npm run db:types && git diff --exit-code -- src/lib/database.types.ts",
     "check": "npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {

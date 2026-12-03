@@ -33,7 +33,8 @@ on conflict (slug) do update set
   tempo_source = excluded.tempo_source;
 
 -- ---------------------------------------------------------------------------
--- Section 2: demo data (T-211), local development only.
+-- Section 2: demo data (T-211), for local development and the hosted E2E
+-- test project (T-604). Never apply it to production.
 -- All titles and artists are fictional and start with "Demo:"; ISRCs follow
 -- DEDEM26000NN. Fixed ids (prefix de000000-) so the scenarios are easy to
 -- reference and the section can run twice without duplicates.
@@ -50,7 +51,8 @@ on conflict (slug) do update set
 --   H  20-21  created manually without ISRC, findable via search
 -- ---------------------------------------------------------------------------
 
--- Six demo voters. Rows in auth.users only exist in the local database.
+-- Six demo voters. Rows in auth.users only exist in the local database and
+-- the E2E test project.
 insert into auth.users (id, aud, role, email, created_at, updated_at)
 select
   ('de000000-0000-0000-0000-00000000000' || n)::uuid,

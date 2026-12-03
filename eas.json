@@ -20,6 +20,14 @@
       },
       "channel": "preview"
     },
+    "e2e": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "e2e",
+      "environment": "development"
+    },
     "production": {
       "autoIncrement": true,
       "android": {

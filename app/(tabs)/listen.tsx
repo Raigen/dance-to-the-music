@@ -83,6 +83,7 @@ export default function ListenScreen() {
           message={LISTEN_TEXTS.noMicrophone}
           actionLabel={LISTEN_TEXTS.openSettings}
           onRetry={() => void Linking.openSettings()}
+          secondaryAction={{ label: LISTEN_TEXTS.listenAgain, onPress: listen }}
         />
       );
     }

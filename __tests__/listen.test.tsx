@@ -161,6 +161,9 @@ describe('listen screen', () => {
       expect(await screen.findByText('Ohne Mikrofon kann ich nicht zuhören.')).toBeOnTheScreen();
       await fireEvent.press(screen.getByRole('button', { name: 'Einstellungen öffnen' }));
       expect(openSettings).toHaveBeenCalledTimes(1);
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Nochmal zuhören' }));
+      expect(screen.getByRole('progressbar')).toBeOnTheScreen();
     } finally {
       openSettings.mockRestore();
     }

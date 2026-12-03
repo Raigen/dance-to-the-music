@@ -130,8 +130,17 @@ export default function MeasuredScreen() {
       </ScrollView>
 
       <View style={styles.actions}>
-        <Button label="Tempo per Tippen korrigieren" variant="secondary" onPress={correctTempo} />
-        <Button label="Lied zuordnen" onPress={assignSong} />
+        {/* An uncertain measurement makes tapping the main action. */}
+        <Button
+          label="Tempo per Tippen korrigieren"
+          variant={uncertain ? 'primary' : 'secondary'}
+          onPress={correctTempo}
+        />
+        <Button
+          label="Lied zuordnen"
+          variant={uncertain ? 'secondary' : 'primary'}
+          onPress={assignSong}
+        />
       </View>
     </Screen>
   );

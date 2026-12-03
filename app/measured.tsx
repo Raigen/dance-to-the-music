@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { isUncertain } from '@/analyzer/quality';
 import { useDances } from '@/api/dances';
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
@@ -27,12 +28,12 @@ function firstParam(value: Param | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-/** Confidence in whole percent, or `null` when the param is missing or invalid. */
-function confidencePercent(value: string | undefined): number | null {
+/** Confidence from 0 to 1, or `null` when the param is missing or invalid. */
+function parseConfidence(value: string | undefined): number | null {
   if (!value?.trim()) return null;
   const confidence = Number(value);
   if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) return null;
-  return Math.round(confidence * 100);
+  return confidence;
 }
 
 /** The first shown candidate that matched at half or double the measured tempo. */
@@ -45,7 +46,10 @@ export default function MeasuredScreen() {
   const params = useLocalSearchParams<MeasuredParams>();
   const meterParam = firstParam(params.meter);
   const measurement = parseMeasurementParams(firstParam(params.bpm), meterParam);
-  const percent = confidencePercent(firstParam(params.confidence));
+  const confidence = parseConfidence(firstParam(params.confidence));
+  const percent = confidence === null ? null : Math.round(confidence * 100);
+  // A tapped correction has no confidence and is always trusted.
+  const uncertain = confidence !== null && isUncertain({ confidence });
   // The built-in list stands in until the database answers (and on failure).
   const { data: dances = DANCES } = useDances();
 
@@ -73,11 +77,14 @@ export default function MeasuredScreen() {
   const detailsLabel = percent === null ? meterText : `${meterText}, Sicherheit ${percent} Prozent`;
 
   const correctTempo = () => router.push({ pathname: '/tap', params: { meter } });
+  // An uncertain measurement is not passed on, so it is never stored as one.
   const assignSong = () =>
-    router.push({
-      pathname: '/search',
-      params: { measurementBpm: String(measurement.bpm), meter },
-    });
+    uncertain
+      ? router.push('/search')
+      : router.push({
+          pathname: '/search',
+          params: { measurementBpm: String(measurement.bpm), meter },
+        });
 
   return (
     <Screen>
@@ -91,6 +98,8 @@ export default function MeasuredScreen() {
           <Text style={styles.bpmUnit}>BPM</Text>
           <Text style={styles.details}>{details}</Text>
         </View>
+
+        {uncertain && <Banner message="Unsichere Messung – tippe das Tempo zur Kontrolle" />}
 
         {octave && (
           <Banner

@@ -119,6 +119,38 @@ describe('measured screen', () => {
     expect(shownParams()).toEqual({ measurementBpm: '87.4', meter: 'unknown' });
   });
 
+  it('flags an uncertain measurement and does not pass it on to the search', async () => {
+    await renderMeasured('/measured?bpm=87&meter=triple&confidence=0.3');
+
+    expect(
+      await screen.findByText('Unsichere Messung – tippe das Tempo zur Kontrolle'),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Tempo per Tippen korrigieren' })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Lied zuordnen' }));
+
+    expect(screen).toHavePathname('/search');
+    expect(shownParams()).toEqual({});
+  });
+
+  it('trusts a confident measurement and passes it on', async () => {
+    await renderMeasured('/measured?bpm=87&meter=triple&confidence=0.9');
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Lied zuordnen' }));
+
+    expect(screen.queryByText(/Unsichere Messung/)).not.toBeOnTheScreen();
+    expect(shownParams()).toEqual({ measurementBpm: '87', meter: 'triple' });
+  });
+
+  it('trusts a tapped correction without confidence and passes it on', async () => {
+    await renderMeasured('/measured?bpm=90&meter=duple');
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Lied zuordnen' }));
+
+    expect(screen.queryByText(/Unsichere Messung/)).not.toBeOnTheScreen();
+    expect(shownParams()).toEqual({ measurementBpm: '90', meter: 'duple' });
+  });
+
   it('shows an error for an invalid measurement and leads back to listening', async () => {
     await renderMeasured('/measured?bpm=abc');
 

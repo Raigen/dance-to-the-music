@@ -1,9 +1,10 @@
 import { router as appRouter, Stack, useLocalSearchParams } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { AccessibilityInfo, AppState, type AppStateStatus, Text } from 'react-native';
+import { AccessibilityInfo, AppState, type AppStateStatus, Linking, Text } from 'react-native';
 
 import ListenScreen from '../app/(tabs)/listen';
 import { getAnalyzer } from '@/analyzer';
+import { MicrophonePermissionError, NoMusicError } from '@/analyzer/errors';
 import { createMockAnalyzer } from '@/analyzer/mockAnalyzer';
 import type { Analyzer } from '@/analyzer/types';
 
@@ -24,7 +25,13 @@ function ParamsProbe() {
 
 function renderListen() {
   return renderRouter(
-    { _layout: () => <Stack />, listen: ListenScreen, measured: ParamsProbe, search: ParamsProbe },
+    {
+      _layout: () => <Stack />,
+      listen: ListenScreen,
+      measured: ParamsProbe,
+      search: ParamsProbe,
+      tap: ParamsProbe,
+    },
     { initialUrl: '/listen' },
   );
 }
@@ -119,6 +126,44 @@ describe('listen screen', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Erneut versuchen' }));
     expect(screen.getByRole('progressbar')).toBeOnTheScreen();
+  });
+
+  it('says it heard no music and offers to listen again or tap the tempo', async () => {
+    const analyze = jest.fn(() => Promise.reject(new NoMusicError()));
+    mockedGetAnalyzer.mockReturnValue({ analyze });
+    const router = await renderListen();
+    await pressListen();
+
+    expect(
+      await screen.findByText('Ich konnte keine Musik erkennen. Ist sie laut genug?'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(ERROR)).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Nochmal zuhören' }));
+    expect(analyze).toHaveBeenCalledTimes(2);
+
+    expect(
+      await screen.findByText('Ich konnte keine Musik erkennen. Ist sie laut genug?'),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tempo tippen' }));
+    expect(router.getPathname()).toBe('/tap');
+  });
+
+  it('asks for the microphone and opens the settings', async () => {
+    const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+    try {
+      mockedGetAnalyzer.mockReturnValueOnce({
+        analyze: () => Promise.reject(new MicrophonePermissionError()),
+      });
+      await renderListen();
+      await pressListen();
+
+      expect(await screen.findByText('Ohne Mikrofon kann ich nicht zuhören.')).toBeOnTheScreen();
+      await fireEvent.press(screen.getByRole('button', { name: 'Einstellungen öffnen' }));
+      expect(openSettings).toHaveBeenCalledTimes(1);
+    } finally {
+      openSettings.mockRestore();
+    }
   });
 
   it('shows the error when no analyzer is available', async () => {

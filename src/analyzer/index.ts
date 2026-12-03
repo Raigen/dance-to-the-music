@@ -4,6 +4,8 @@ import { createMockAnalyzer } from './mockAnalyzer';
 import type { Analyzer } from './types';
 
 export type { Analyzer, AnalyzeOptions, AnalyzerResult } from './types';
+export { MicrophonePermissionError, NoMusicError } from './errors';
+export { isUncertain, LOW_CONFIDENCE } from './quality';
 
 export type AnalyzerKind = Env['EXPO_PUBLIC_ANALYZER'];
 

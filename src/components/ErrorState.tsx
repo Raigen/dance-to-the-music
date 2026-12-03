@@ -10,12 +10,15 @@ type ErrorStateProps = {
   onRetry?: () => void;
   /** Label of the action button, e.g. "Zurück zum Hören". */
   actionLabel?: string;
+  /** An optional second, low-emphasis way out, e.g. "Tempo tippen". */
+  secondaryAction?: { label: string; onPress: () => void };
 };
 
 export function ErrorState({
   message = 'Etwas ist schiefgelaufen.',
   onRetry,
   actionLabel = 'Erneut versuchen',
+  secondaryAction,
 }: ErrorStateProps) {
   // iOS has no live regions, so announce the error explicitly.
   useEffect(() => {
@@ -28,6 +31,13 @@ export function ErrorState({
         {message}
       </Text>
       {onRetry && <Button label={actionLabel} onPress={onRetry} />}
+      {secondaryAction && (
+        <Button
+          label={secondaryAction.label}
+          variant="secondary"
+          onPress={secondaryAction.onPress}
+        />
+      )}
     </View>
   );
 }

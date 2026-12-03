@@ -1,0 +1,14 @@
+{
+  "tabs": {
+    "listen": "Hören",
+    "search": "Suchen",
+    "dances": "Tänze",
+    "info": "Info"
+  },
+  "screens": {
+    "recording": "Lied",
+    "newRecording": "Lied anlegen",
+    "measured": "Messergebnis",
+    "tap": "Tempo tippen"
+  }
+}

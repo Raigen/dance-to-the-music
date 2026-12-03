@@ -1,0 +1,10 @@
+{
+  "recommendations": {
+    "heading": "So entstehen die Empfehlungen",
+    "body": "Die App bestimmt Tempo und Takt eines Liedes, entweder aus der Liederdatenbank oder indem sie das Lied über das Mikrofon anhört. Das Tempo vergleicht sie mit den Tempobereichen der Tänze und schlägt dir die passenden Tänze vor. Die Bewertungen anderer Nutzerinnen und Nutzer helfen, die Vorschläge zu verbessern."
+  },
+  "privacy": {
+    "heading": "Datenschutz",
+    "body": "Die Aufnahme wird nur auf deinem Gerät analysiert und nicht gespeichert. Gespeichert werden nur das gemessene Tempo (BPM), die Taktart, deine Bewertungen und Lieder, die du anlegst. Sie sind mit einer anonymen Kennung verknüpft, ohne Konto und ohne persönliche Daten."
+  }
+}

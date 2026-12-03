@@ -17,7 +17,11 @@ Rules for coding agents (and humans) working on this repo. The ticket plan lives
 
 ## Language
 
-Code, identifiers and commits in English; UI texts in German.
+Code, identifiers and commits in English. UI texts are translated with i18next:
+
+- UI texts live in `src/i18n/locales/<language>/<namespace>.json`; components read them with `useTranslation()`. No hard-coded UI strings in components.
+- German (`de`) is the source language and the fallback; its keys define the typed `t()` keys, so a misspelt key fails `npm run typecheck`.
+- Every new string needs a German and an English entry (natural English, not a literal translation). `src/i18n/locales.test.ts` checks that both languages have the same keys.
 
 ## Stack
 
@@ -38,6 +42,7 @@ src/                    # imported via the @/* alias
   domain/               # pure logic, no imports from react/expo/supabase
   analyzer/             # analyzer interface + mock
   lib/                  # supabase client, env, query client, database.types.ts
+  i18n/                 # i18next setup + locales/<language>/<namespace>.json
   test/                 # factories, test utils
 supabase/
   migrations/  seed.sql  tests/

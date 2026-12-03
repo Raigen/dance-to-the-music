@@ -1,0 +1,10 @@
+{
+  "recommendations": {
+    "heading": "How recommendations work",
+    "body": "The app works out a song's tempo and time signature, either from the song database or by listening to it through the microphone. It compares the tempo with each dance's tempo range and suggests the dances that fit. Ratings from other people help improve the suggestions."
+  },
+  "privacy": {
+    "heading": "Privacy",
+    "body": "Recordings are analyzed on your device only and are never stored. The app only stores the measured tempo (BPM), the time signature, your ratings and the songs you add. They are linked to an anonymous ID, with no account and no personal data."
+  }
+}

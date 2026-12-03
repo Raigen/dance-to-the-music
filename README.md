@@ -146,12 +146,25 @@ src/          app code, imported via the @/* alias
   domain/     pure logic (no React/Expo/Supabase imports)
   analyzer/   tempo analyzer interface + mock
   lib/        Supabase client, env, query client, database types
+  i18n/       i18next setup and translations
   test/       test factories and helpers
 supabase/     migrations, seed data, pgTAP tests
 assets/       icons and splash screen
 ```
 
 Some of these folders are created by later tickets.
+
+## Translations
+
+The app is in German and English and follows the device language; any other device language gets German. Texts live in `src/i18n/locales/<language>/<namespace>.json` (`de` and `en`), German is the source language.
+
+To add a text:
+
+1. Add the key to the German file of the right namespace, e.g. `src/i18n/locales/de/info.json`.
+2. Add the same key with the English text to `src/i18n/locales/en/info.json`.
+3. Use it in a component with `const { t } = useTranslation('info');` and `t('your.key')`.
+
+A new namespace also needs a German and an English file and an entry in `src/i18n/resources.ts`. `npm run typecheck` rejects unknown keys, and `npm test` checks that both languages have the same keys.
 
 ## Contributing
 

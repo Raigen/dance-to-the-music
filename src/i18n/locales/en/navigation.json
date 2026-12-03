@@ -1,0 +1,14 @@
+{
+  "tabs": {
+    "listen": "Listen",
+    "search": "Search",
+    "dances": "Dances",
+    "info": "Info"
+  },
+  "screens": {
+    "recording": "Song",
+    "newRecording": "Add song",
+    "measured": "Measured result",
+    "tap": "Tap tempo"
+  }
+}

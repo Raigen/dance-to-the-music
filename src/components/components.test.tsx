@@ -111,6 +111,21 @@ describe('ErrorState', () => {
     expect(screen.queryByRole('button', { name: 'Erneut versuchen' })).not.toBeOnTheScreen();
   });
 
+  it('shows a secondary action next to the main one', async () => {
+    const onRetry = jest.fn();
+    const onTap = jest.fn();
+    await render(
+      <ErrorState
+        message="Keine Musik."
+        onRetry={onRetry}
+        secondaryAction={{ label: 'Tempo tippen', onPress: onTap }}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Tempo tippen' }));
+    expect(onTap).toHaveBeenCalledTimes(1);
+    expect(onRetry).not.toHaveBeenCalled();
+  });
+
   it('announces the message to screen readers', async () => {
     const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     await render(<ErrorState message="Keine Verbindung." />);

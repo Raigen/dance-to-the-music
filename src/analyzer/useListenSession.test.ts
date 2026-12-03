@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
 
+import { MicrophonePermissionError, NoMusicError } from './errors';
 import { createMockAnalyzer } from './mockAnalyzer';
 import type { Analyzer, AnalyzeOptions, AnalyzerResult } from './types';
 import {
@@ -136,6 +137,21 @@ describe('useListenSession', () => {
     await act(async () => reject(error));
 
     expect(result.current.state).toEqual({ status: 'error', error });
+  });
+
+  it.each([
+    ['NoMusicError', new NoMusicError()],
+    ['MicrophonePermissionError', new MicrophonePermissionError()],
+  ])('keeps the %s instance in the error state', async (_name, error) => {
+    const onResult = jest.fn();
+    const analyzer: Analyzer = { analyze: () => Promise.reject(error) };
+    const { result } = await renderSession({ analyzer, onResult });
+
+    await act(async () => result.current.start());
+
+    expect(result.current.state.status).toBe('error');
+    expect((result.current.state as { error: unknown }).error).toBe(error);
+    expect(onResult).not.toHaveBeenCalled();
   });
 
   it('goes to error when the analyzer throws synchronously', async () => {

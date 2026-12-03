@@ -1,8 +1,9 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect } from 'react';
-import { AccessibilityInfo, AppState, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, AppState, Linking, StyleSheet, Text, View } from 'react-native';
 
 import type { AnalyzerResult } from '@/analyzer';
+import { MicrophonePermissionError, NoMusicError } from '@/analyzer/errors';
 import { LISTEN_DURATION_MS, useListenSession } from '@/analyzer/useListenSession';
 import { Button } from '@/components/Button';
 import { ErrorState } from '@/components/ErrorState';
@@ -19,6 +20,11 @@ const LISTEN_TEXTS = {
   evaluating: 'Wird ausgewertet …',
   cancel: 'Abbrechen',
   error: 'Das Tempo konnte nicht bestimmt werden. Versuche es näher am Lautsprecher.',
+  noMusic: 'Ich konnte keine Musik erkennen. Ist sie laut genug?',
+  listenAgain: 'Nochmal zuhören',
+  tapTempo: 'Tempo tippen',
+  noMicrophone: 'Ohne Mikrofon kann ich nicht zuhören.',
+  openSettings: 'Einstellungen öffnen',
   announceStart: `Zuhören gestartet. Das dauert ${LISTEN_SECONDS} Sekunden.`,
   announceCancel: 'Zuhören abgebrochen.',
   announceDone: 'Zuhören beendet. Tempo erkannt.',
@@ -60,12 +66,32 @@ export default function ListenScreen() {
     AccessibilityInfo.announceForAccessibility(LISTEN_TEXTS.announceCancel);
   };
 
+  const errorView = (error: unknown) => {
+    if (error instanceof NoMusicError) {
+      return (
+        <ErrorState
+          message={LISTEN_TEXTS.noMusic}
+          actionLabel={LISTEN_TEXTS.listenAgain}
+          onRetry={listen}
+          secondaryAction={{ label: LISTEN_TEXTS.tapTempo, onPress: () => router.push('/tap') }}
+        />
+      );
+    }
+    if (error instanceof MicrophonePermissionError) {
+      return (
+        <ErrorState
+          message={LISTEN_TEXTS.noMicrophone}
+          actionLabel={LISTEN_TEXTS.openSettings}
+          onRetry={() => void Linking.openSettings()}
+          secondaryAction={{ label: LISTEN_TEXTS.listenAgain, onPress: listen }}
+        />
+      );
+    }
+    return <ErrorState message={LISTEN_TEXTS.error} onRetry={listen} />;
+  };
+
   if (state.status === 'error') {
-    return (
-      <Screen>
-        <ErrorState message={LISTEN_TEXTS.error} onRetry={listen} />
-      </Screen>
-    );
+    return <Screen>{errorView(state.error)}</Screen>;
   }
 
   if (state.status === 'listening') {

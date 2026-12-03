@@ -22,6 +22,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
+    "db:push:e2e": "supabase link --project-ref ptzhgsknxzheocktigfa && supabase db push --include-seed",
     "check": "npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {

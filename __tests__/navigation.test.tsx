@@ -11,6 +11,7 @@ import MeasuredScreen from '../app/measured';
 import RecordingScreen from '../app/recording/[id]';
 import NewRecordingScreen from '../app/recording/new';
 import TapScreen from '../app/tap';
+import i18n from '@/i18n';
 import { queryClient } from '@/lib/queryClient';
 
 // jest.setup.ts stubs out Stack; these tests need the real navigators.
@@ -64,6 +65,20 @@ describe('tabs', () => {
     expect(router.getPathname()).toBe(path);
     // The tab navigator's header title has role "heading".
     expect(await screen.findByRole('heading', { name: title })).toBeOnTheScreen();
+  });
+});
+
+describe('tabs in English', () => {
+  beforeEach(() => i18n.changeLanguage('en'));
+  afterEach(() => i18n.changeLanguage('de'));
+
+  it('renders the English tab titles', async () => {
+    await renderRouter(appRoutes, { initialUrl: '/listen' });
+
+    expect(await screen.findByRole('heading', { name: 'Listen' })).toBeOnTheScreen();
+    for (const title of ['Search', 'Dances', 'Info']) {
+      expect(screen.getByRole('button', { name: new RegExp(`^${title}, tab`) })).toBeOnTheScreen();
+    }
   });
 });
 

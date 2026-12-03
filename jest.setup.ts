@@ -17,4 +17,5 @@ jest.mock('expo-router', () => {
 
 // expo-localization's mock reports an English device; tests run in German, the
 // source language, so their assertions match the UI texts as written.
-beforeAll(() => i18n.changeLanguage('de'));
+// Resources are bundled, so the switch takes effect synchronously at import time.
+void i18n.changeLanguage('de');

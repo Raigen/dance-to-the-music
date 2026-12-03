@@ -9,6 +9,7 @@ import {
   type Recommendation,
 } from '@/domain/mergeRecommendation';
 import { rankDances } from '@/domain/rankDances';
+import type { Tables } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 
 import { queryKeys } from './keys';
@@ -22,32 +23,43 @@ export interface TempoSummary {
   readonly measurementCount: number;
 }
 
-// TODO(T-212): derive the row types from the generated `Database` type.
-const danceScoreRowSchema = z
-  .object({
+// Postgres types every view column as nullable, so the generated row types
+// allow `null` everywhere. The schemas are stricter on purpose; `satisfies`
+// still ties their column names and types to the generated types.
+type DanceScoreRow = Pick<
+  Tables<'recording_dance_scores'>,
+  'dance_slug' | 'votes' | 'share' | 'verified'
+>;
+type TempoSummaryRow = Pick<
+  Tables<'recording_tempo_summary'>,
+  'median_bpm' | 'meter' | 'measurement_count'
+>;
+
+const danceScoreRowSchema = (
+  z.object({
     dance_slug: z.string(),
     votes: z.number().int(),
     share: z.number(),
     verified: z.boolean(),
-  })
-  .transform((row): DbDanceScore => ({
-    slug: row.dance_slug,
-    votes: row.votes,
-    share: row.share,
-    verified: row.verified,
-  }));
+  }) satisfies z.ZodType<DanceScoreRow>
+).transform((row): DbDanceScore => ({
+  slug: row.dance_slug,
+  votes: row.votes,
+  share: row.share,
+  verified: row.verified,
+}));
 
-const tempoSummaryRowSchema = z
-  .object({
+const tempoSummaryRowSchema = (
+  z.object({
     median_bpm: z.number(),
     meter: z.enum(['triple', 'duple']).nullable(),
     measurement_count: z.number().int(),
-  })
-  .transform((row): TempoSummary => ({
-    medianBpm: row.median_bpm,
-    meter: row.meter,
-    measurementCount: row.measurement_count,
-  }));
+  }) satisfies z.ZodType<TempoSummaryRow>
+).transform((row): TempoSummary => ({
+  medianBpm: row.median_bpm,
+  meter: row.meter,
+  measurementCount: row.measurement_count,
+}));
 
 /**
  * The vote tally of a recording, one entry per voted dance (view

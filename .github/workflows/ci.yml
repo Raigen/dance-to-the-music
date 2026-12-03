@@ -40,4 +40,6 @@ jobs:
           version: latest
       - run: supabase start
       - run: npm run db:test
+      - name: DB types match the schema
+        run: npm run db:types:check
       - run: npm run test:integration

@@ -186,7 +186,7 @@ describe('useUpsertRecording', () => {
       p_title: 'Mondscheinwalzer',
       p_artist: 'Demo Orchester',
       p_isrc: 'DEDEM2600001',
-      p_version_label: null,
+      p_version_label: undefined,
     });
   });
 
@@ -268,7 +268,7 @@ describe('useUpsertRecording', () => {
 
     expect(rpc).toHaveBeenCalledWith(
       'upsert_recording',
-      expect.objectContaining({ p_isrc: null, p_version_label: null }),
+      expect.objectContaining({ p_isrc: undefined, p_version_label: undefined }),
     );
   });
 

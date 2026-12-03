@@ -11,7 +11,7 @@ Rules for coding agents (and humans) working on this repo. The ticket plan lives
 ## Definition of Done
 
 - `npm run check` is green (lint + typecheck + test)
-- for DB tickets, additionally `npm run db:reset && npm run db:test` green
+- for DB tickets, additionally `npm run db:reset && npm run db:test` green, and `npm run db:types` run with the result committed when the schema changed
 - acceptance criteria checked off individually in the PR description
 - no `any`, no commented-out code blocks, no new dependencies other than those named in the ticket
 

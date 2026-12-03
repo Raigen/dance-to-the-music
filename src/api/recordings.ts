@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import type { Tables } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 
 import { queryKeys } from './keys';
@@ -23,24 +24,30 @@ export interface Recording {
 // demand the RFC version and variant bits, which hand-written seed ids lack.
 export const recordingIdSchema = z.guid();
 
-// TODO(T-212): derive the row type from the generated `Database` type.
-const recordingRowSchema = z
-  .object({
+type RecordingRow = Pick<
+  Tables<'recordings'>,
+  'id' | 'isrc' | 'title' | 'artist' | 'version_label' | 'duration_ms'
+>;
+
+// `satisfies` ties the schema to the generated types: a renamed or retyped
+// column fails the type check instead of the parse at runtime.
+const recordingRowSchema = (
+  z.object({
     id: recordingIdSchema,
     isrc: z.string().nullable(),
     title: z.string(),
     artist: z.string(),
     version_label: z.string().nullable(),
     duration_ms: z.number().int().nullable(),
-  })
-  .transform((row): Recording => ({
-    id: row.id,
-    isrc: row.isrc,
-    title: row.title,
-    artist: row.artist,
-    versionLabel: row.version_label,
-    durationMs: row.duration_ms,
-  }));
+  }) satisfies z.ZodType<RecordingRow>
+).transform((row): Recording => ({
+  id: row.id,
+  isrc: row.isrc,
+  title: row.title,
+  artist: row.artist,
+  versionLabel: row.version_label,
+  durationMs: row.duration_ms,
+}));
 
 const RECORDING_COLUMNS = 'id, isrc, title, artist, version_label, duration_ms';
 
@@ -143,8 +150,9 @@ export async function upsertRecording(input: RecordingInput): Promise<string> {
   const { data, error } = await supabase.rpc('upsert_recording', {
     p_title: recording.title,
     p_artist: recording.artist,
-    p_isrc: recording.isrc,
-    p_version_label: recording.versionLabel,
+    // Omitted arguments take the function's `null` defaults.
+    p_isrc: recording.isrc ?? undefined,
+    p_version_label: recording.versionLabel ?? undefined,
   });
   if (error) throw error;
   return recordingIdSchema.parse(data);
